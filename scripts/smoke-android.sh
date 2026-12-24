@@ -8,6 +8,7 @@ tap() { adb shell input tap "$1" "$2"; }
 adb install -r app-debug.apk || exit 1
 adb logcat -c
 adb shell settings put global hide_error_dialogs 1 # 仮想スマホ自身の「応答していません」でタップが奪われないようにする
+adb shell settings put secure immersive_mode_confirmations confirmed # 「全画面表示中」の初回の案内も出さない
 adb shell am start -W -n "$P/.MainActivity"
 sleep 45; shot 1-title
 read -r W H < <(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' ')
