@@ -16,7 +16,7 @@ button:focus-visible,select:focus-visible{outline:3px solid #ffd35c;outline-offs
 
 .title{display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:max(6vh,env(safe-area-inset-top)) 24px max(5vh,env(safe-area-inset-bottom))}
 h1{font-size:clamp(34px,10vw,58px);max-width:13em;text-align:center;text-shadow:0 2px 18px #03201a,0 0 3px #03201a}
-:lang(ja) h1{writing-mode:vertical-rl;font-size:clamp(46px,min(15vw,9.2vh),84px);letter-spacing:.06em;align-self:flex-end;margin-inline-end:max(0px,calc(50vw - 230px));text-wrap:nowrap}
+:lang(ja) h1{writing-mode:vertical-rl;font-size:clamp(30px,min(15vw,7.6vh),84px);letter-spacing:.06em;align-self:flex-end;margin-right:max(0px,calc(50vw - 230px));text-wrap:nowrap}
 .menu{display:grid;gap:10px;width:min(300px,100%);text-align:center}
 .menu .main{font-size:22px;padding:16px}
 .menu .main:disabled{background:#5d2a22;cursor:wait}
@@ -86,3 +86,10 @@ h1{font-size:clamp(34px,10vw,58px);max-width:13em;text-align:center;text-shadow:
 :lang(ta) h1{font-size:clamp(27px,7.6vw,46px)}
 :lang(ta) #stamps span{font-size:14px}
 .fish li{display:flex;align-items:flex-start}.fish li b{flex:none;margin-top:2px}
+/* 横長の画面では、題名とボタンを左右に並べる */
+@media(min-aspect-ratio:1/1){
+.title{flex-direction:row;align-items:center;justify-content:center;gap:clamp(24px,8vw,140px);padding:16px max(24px,env(safe-area-inset-left))}
+.title h1{max-width:min(48vw,12em);font-size:clamp(26px,min(4.6vw,9vh),64px)}
+.title .menu{flex:none;width:min(300px,40vw)}
+:lang(ja) .title h1{order:1;align-self:center;margin:0;font-size:clamp(34px,min(12vh,10vw),96px);max-width:none}
+}
