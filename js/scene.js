@@ -64,7 +64,7 @@ export class Stage {
       uGlare: { value: new THREE.Vector2(-99, 0) },
       uRipple: { value: Array.from({ length: 4 }, () => new THREE.Vector3(0, 0, -99)) }, uRippling: { value: 0 },
       uWipe: { value: 0 }, uWipeAt: { value: new THREE.Vector2(0.5, 0.2) }, uAspect: { value: 1 },
-      uShow: { value: 0 }, uShowY: { value: 0.5 },
+      uShow: { value: 0 }, uShowY: { value: 0.5 }, uShowX: { value: 0.5 },
     };
     this.ripplesAt = 0;
     this.buildFixed();
@@ -146,7 +146,7 @@ export class Stage {
     this.pondQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
       uniforms: this.u, vertexShader: quadVertex, depthTest: false, depthWrite: false,
       fragmentShader: `
-      uniform sampler2D uNoise; uniform float uTime, uWipe, uAspect, uShow, uShowY; uniform vec2 uWipeAt; varying vec2 vUv;
+      uniform sampler2D uNoise; uniform float uTime, uWipe, uAspect, uShow, uShowY, uShowX; uniform vec2 uWipeAt; varying vec2 vUv;
       ${CAUSTIC}
       void main(){
         vec2 p = vec2(vUv.x*uAspect, vUv.y);
@@ -163,7 +163,7 @@ export class Stage {
         c += vec3(.20,.42,.30)*max(ray,0.)*light*.16;
         // 品評会の会場：木の床に置いた、青い丸水槽
         if (uShow > 0.) {
-          float d = length(p-vec2(uAspect*.5,uShowY)) - .375;
+          float d = length(p-vec2(uShowX,uShowY)) - .375;
           vec3 s = mix(vec3(.10,.45,.80), vec3(.03,.24,.58), smoothstep(-.4,0.,d)) + vec3(.45,.68,.80)*net*.42;
           s = mix(s, vec3(.90,.95,.97)*(.82+.18*smoothstep(.0,.016,d)), smoothstep(-.002,.001,d));
           float plank = fract(p.y*9.); vec3 fl = mix(vec3(.30,.19,.12),vec3(.37,.25,.16),fract(sin(floor(p.y*9.)*41.3)*97.))*(.8+.35*texture2D(uNoise,vec2(p.x*.5,p.y*6.)).b);
@@ -221,8 +221,11 @@ export class Stage {
     this.okeBox = { x: -1.45, z: okeZ, hx: 3.15, hz: okeH };
     for (const [u, b] of [[this.u.uTub, this.tubBox], [this.u.uOke, this.okeBox]]) u.value.set(b.x, b.z, b.hx, b.hz);
     this.u.uAspect.value = aspect;
-    this.wide = aspect >= 1.5; // 横長なら、品評会の点数を横に置く
+    this.wide = aspect >= 1.3; // 横長なら、品評会の点数を横に置く
     this.u.uShowY.value = this.wide ? 0.5 : 0.56;
+    // 横長では、右に得点表（board、px）を置き、池が重なるときだけ左へずらす。池の半径は高さの0.375倍
+    this.board = this.wide ? Math.min(300, Math.max(196, innerWidth - innerHeight * 0.75 - 32)) : 0;
+    this.u.uShowX.value = this.wide ? Math.min(aspect / 2, (innerWidth - this.board - 22) / innerHeight - 0.375) : aspect / 2;
     this.u.uWipeAt.value.set(0.5 + this.okeBox.x / W, 0.5 - okeZ / H);
     [this.tubBox, this.okeBox].forEach((b, i) => {
       this.waters[i].scale.set(b.hx * 2, b.hz * 2, 1); this.waters[i].position.set(b.x, 0, b.z);

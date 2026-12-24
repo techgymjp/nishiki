@@ -4,6 +4,7 @@ import { CONFIG } from '../js/config.js';
 import { makeRound, makeRng, isChampion, fryTrait, field, clues, points, autumnTub, sumiField, traitsOf, TRAITS } from '../js/blueprint.js';
 
 const rounds = Array.from({ length: 400 }, (_, i) => makeRound(i * 7919 + 1));
+const sankeRounds = Array.from({ length: 300 }, (_, i) => makeRound(i * 104729 + 3, { sanke: true }));
 
 test('毎回12匹で、名魚は決めた数だけいる', () => {
   for (const r of rounds) {
@@ -86,12 +87,11 @@ test('秋の桶は、何を残していても12匹・名魚3匹になる', () =>
 });
 
 test('品評会で、欠点のある鯉が名魚に勝つことはない', () => {
-  const all = rounds.flat();
+  const all = [...rounds, ...sankeRounds].flat();
   const worst = Math.min(...all.filter(isChampion).map(points)), best = Math.max(...all.filter((b) => !isChampion(b)).map(points));
   assert.ok(worst > best, `${worst} > ${best}`);
 });
 
-const sankeRounds = Array.from({ length: 300 }, (_, i) => makeRound(i * 104729 + 3, { sanke: true }));
 
 test('三色の池：名魚は3匹で、黒を見落とすと当てにくくなる', () => {
   for (const r of sankeRounds) assert.equal(r.filter(isChampion).length, CONFIG.champions);
@@ -100,6 +100,10 @@ test('三色の池：名魚は3匹で、黒を見落とすと当てにくくな�
   const blind = hitRate(TRAITS, 0.1, sankeRounds), seeing = hitRate(null, 0.1, sankeRounds);
   console.log({ blind, seeing });
   assert.ok(seeing > 0.95 && blind < seeing - 0.08);
+  // 見誤りのない人でも、黒を見なければ取りこぼす。黒も見れば必ず当たる
+  const sharp = hitRate(TRAITS, 0, sankeRounds);
+  assert.ok(sharp > 0.5 && sharp < 0.8, `黒を見ない的中率 ${sharp}`);
+  assert.equal(hitRate(null, 0, sankeRounds), 1);
 });
 
 test('大正三色：影は体に必ず出て、頭には出ない。欠点なら細かく散る', () => {

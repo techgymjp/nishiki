@@ -5,8 +5,8 @@ import { LANGS } from '../js/i18n.js';
 const DIR = { en: [''], id: ['-in'], 'zh-Hant': ['-b+zh+Hant', '-zh-rTW', '-zh-rHK'] };
 const extra = `    <string name="package_name">jp.techgym.nishiki</string>
     <string name="custom_url_scheme">jp.techgym.nishiki</string>
-    <!-- AdMob のアプリ ID。いまは Google 公式のテスト用。本番の ID が届いたら差し替える -->
-    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+    <!-- AdMob のアプリ ID（Android アプリ「錦鯉の目利き」）。確認用 APK も同じ。確認用は広告ユニットのほうをテスト用にする -->
+    <string name="admob_app_id">ca-app-pub-6411535997477460~5369217335</string>
 `;
 for (const [k, l] of Object.entries(LANGS)) {
   const name = l.text.title.split(/\s*[:：]/)[0].replace(/'/g, "\\'").replace(/&/g, '&amp;');

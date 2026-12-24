@@ -18,7 +18,7 @@ const tuning = query.has('tune');
 if (tuning) Object.assign(CONFIG, store.get('tune', {}));
 // web-only:end
 const plugin = (name) => window.Capacitor?.Plugins?.[name]; // アプリのときだけ使える端末の機能
-const HOME = 'https://techgymjp.github.io/nishiki/'; // アプリからシェアするときの行き先
+const SHARE_URL = 'https://techgym.jp/column/claude-code-game-nishiki/'; // シェアするときの行き先（ウェブ版もアプリも同じ）
 const nextTask = () => new Promise((r) => setTimeout(r));
 const smooth = (x) => { const c = clamp(x, 0, 1); return c * c * (3 - 2 * c); };
 
@@ -132,7 +132,7 @@ function startSummer() {
   saveCheckpoint(1);
   round = 1; length = CONFIG.fryLength; speed = 1;
   fillTub(0);
-  $('goal').textContent = t('goal', { n: CONFIG.champions });
+  setGoal(t('goal', { n: CONFIG.champions }));
   beginPick();
 }
 
@@ -160,7 +160,7 @@ function startAutumn() {
   fillTub(CONFIG.autumnGrow);
   for (const k of own) k.mine = true;
   closing = clock; // 池から桶へ、画面を閉じるように戻る
-  $('goal').textContent = t('goal2', { n: CONFIG.champions });
+  setGoal(t('goal2', { n: CONFIG.champions }));
   beginPick();
 }
 function fillTub(g) {
@@ -193,11 +193,22 @@ function countDown(dt) {
   return timeLeft <= 0;
 }
 
+// 案内は、日本語なら1行、ほかの言語は2行までに収まる大きさにする
+function setGoal(text) { $('goal').textContent = text; fitGoal(); }
+function fitGoal() {
+  const g = $('goal'), max = document.documentElement.lang === 'ja' ? 1 : 2;
+  for (let size = 17; size >= 12; size -= 0.5) {
+    g.style.fontSize = `${size}px`;
+    if (g.clientHeight < size * 1.3 * (max + 0.5)) break;
+  }
+}
 function layoutUi() {
   const o = stage.okeBox, c = stage.toScreen(o.x, o.z - o.hz - 0.36), right = stage.toScreen(o.x + o.hx + 0.35, o.z);
-  const edge = Math.min(innerWidth - 12, stage.toScreen(4.75, 0).x);
+  // 横長では桶の右が空いているので、「決める」が1行で入る幅まで広げる
+  const edge = Math.min(innerWidth - 12, Math.max(stage.toScreen(4.75, 0).x, stage.wide ? right.x + 150 : 0));
   $('keep').style.cssText = `left:${c.x}px;top:${c.y}px`;
   $('decide').style.cssText = `left:${(right.x + edge) / 2}px;top:${right.y}px;width:${edge - right.x}px`;
+  fitGoal();
   $('hint').style.top = `${stage.toScreen(0, stage.tubBox.z).y}px`;
 }
 function updateKeep() {
@@ -331,7 +342,7 @@ function updateGrow(dt) {
 
 // ---- 最後の1匹 ----
 function startFinal() {
-  $('goal').textContent = t('final');
+  setGoal(t('final'));
   setTimer(CONFIG.finalSeconds);
   setState('final');
   sound.scene(null, false);
@@ -380,17 +391,24 @@ function buildBoard() {
   }), (() => { const r = el('div', 'row sum'); r.append(el('b', '', String(points(entrant.bp))), el('em', '', '—'), el('b', '', String(points(rival.bp)))); return r; })());
 }
 const showZ = () => (0.5 - stage.u.uShowY.value) * stage.H;
+const showX = () => (stage.u.uShowX.value - innerWidth / innerHeight / 2) * stage.H; // 池の真ん中
 const showLength = () => Math.min(stage.H * 0.4, 9.3);
 const showGap = () => Math.min(3.9, stage.W * 0.42);
 function layoutShow() {
   const top = showZ() - showLength() / 2 - 0.35;
   for (const [id, side] of [['nameA', -1], ['nameB', 1]]) {
-    const c = stage.toScreen(side * showGap() / 2, top);
+    const c = stage.toScreen(showX() + side * showGap() / 2, top);
     $(id).style.cssText = `left:${c.x}px;top:${c.y}px;max-width:${showGap() * stage.px - 6}px`;
   }
   // 自分の鯉の側に重ね、右にいるお隣の鯉（大人の姿）と見比べられるようにする
-  const c = stage.toScreen(-showGap() / 2, showZ() - 0.1);
-  $('seen').style.cssText = `left:${c.x}px;top:${c.y}px`;
+  const c = stage.toScreen(showX() - showGap() / 2, showZ() - 0.1);
+  $('seen').style.cssText = `left:${c.x}px;top:${c.y - (innerHeight <= 480 ? 16 : 0)}px`; // 低い画面では、下の札をよける
+  $('board').style.width = stage.wide ? `${stage.board}px` : '';
+  [...$('stamps').children].forEach((f, i) => {
+    const p = stage.toScreen(showX() + (i ? 1 : -1) * showGap() / 2, showZ() + showLength() * 0.5 + 0.5);
+    f.style.cssText = `left:${p.x}px;top:${p.y}px;max-width:${showGap() * stage.px - 6}px`;
+    for (let size = 14; size >= 9 && f.scrollWidth > f.clientWidth; size--) f.style.setProperty('font-size', `${size}px`, 'important'); // 長い言葉は小さくして収める
+  });
 }
 const won = () => points(entrant.bp) >= points(rival.bp);
 
@@ -406,16 +424,14 @@ function updateShow(dt) {
   }
   [[entrant, -1, entrant.x0, entrant.z0], [rival, 1, stage.W * 0.5 + 6, z]].forEach(([k, side, x0, z0], i) => {
     k.grow = g; k.u.uPhase.value += dt * 3.2; k.u.uAmp.value = 0.065; k.u.uTurn.value = 0;
-    k.place(lerp(x0, side * showGap() / 2, e) + Math.sin(clock * 0.8 + i * 2) * 0.05, -0.3, lerp(z0, z, e) + Math.sin(clock * 0.7 + i) * 0.1, -Math.PI / 2 + Math.sin(clock * 0.75 + i * 1.7) * 0.035, len);
+    k.place(lerp(x0, showX() + side * showGap() / 2, e) + Math.sin(clock * 0.8 + i * 2) * 0.05, -0.3, lerp(z0, z, e) + Math.sin(clock * 0.7 + i) * 0.1, -Math.PI / 2 + Math.sin(clock * 0.75 + i * 1.7) * 0.035, len);
   });
   const beats = [...S.judge, S.total, S.award, S.seen];
   while (beat < beats.length && s >= beats[beat]) {
     if (beat < 4) { $('board').children[beat].classList.add('on'); sound.play('shishi', 1 + beat * 0.06, 0.6); }
     else if (beat === 4) {
-      [[entrant, -1, won()], [rival, 1, !won()]].forEach(([, side, first]) => {
-        const c = stage.toScreen(side * showGap() / 2, showZ() + showLength() * 0.5 + 0.5), f = el('span', first ? 'yes' : 'no', t(first ? 'win' : 'second'));
-        f.style.cssText = `left:${c.x}px;top:${c.y}px;max-width:${showGap() * stage.px - 6}px`; $('stamps').append(f);
-      });
+      $('stamps').append(...[won(), !won()].map((first) => el('span', first ? 'yes' : 'no', t(first ? 'win' : 'second'))));
+      layoutShow();
       sound.play(won() ? 'win' : 'almost', 1, 0.6);
       if (won()) sweep('D4 G4 A4 B4 D5 E5 G5 A5 B5 D6', 0.06, 0.3);
     } else { $('seen').classList.add('on'); sound.play('drop'); }
@@ -625,7 +641,7 @@ async function shareNative(file, text, url) {
   try { await plugin('Share').share(files.length ? { text: `${text}\n${url}`, files } : { text, url }); } catch { /* 取りやめ */ }
 }
 async function share() {
-  const s = lastShare, url = window.Capacitor?.isNativePlatform?.() ? HOME : location.origin + location.pathname;
+  const s = lastShare, url = SHARE_URL;
   const text = [`${t('show')} ${t(s.won ? 'win' : 'second')}`, s.missed ? t('away', { n: s.missed }) : t('perfect'), t('got', { a: s.hits, b: s.all }), `${t('score')} ${s.score}`, ...(s.redone ? [t('redone', { n: s.redone })] : []), t('title')].join('\n');
   if (plugin('Share')) { await shareNative(s.file, text, url); return; }
   try {

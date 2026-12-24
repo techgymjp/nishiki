@@ -13,11 +13,11 @@ export const Ads = (() => {
         rewarded: 'ca-app-pub-3940256099942544/5224354917',
         banner: 'ca-app-pub-3940256099942544/6300978111',
       },
-      // 本番の広告ユニット（AdMob の Android アプリ「錦鯉の目利き」）。ID が届いたらここに入れる
+      // 本番の広告ユニット（AdMob の Android アプリ「錦鯉の目利き」）
       production: {
-        interstitial: '',
-        rewarded: '',
-        banner: '',
+        interstitial: 'ca-app-pub-6411535997477460/9503582669',
+        rewarded: 'ca-app-pub-6411535997477460/5157464341',
+        banner: 'ca-app-pub-6411535997477460/7619976153',
       },
     },
     ios: {

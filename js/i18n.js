@@ -892,7 +892,7 @@ Kivinjari hiki hakiwezi kuonyesha picha za 3D.`],
 
 // 段階2（秋の選別と品評会）の文言
 const SHOW = {
-  "ja": "秋|秋の選別：もう一度{n}匹（黄色の輪は残した鯉）|品評会に出す1匹をタップ|錦鯉品評会|あなたの鯉|お隣の池の鯉|優勝|準優勝|この鯉は、あなたが見送った子でした。|初夏と秋の2回選び、最後の1匹を品評会に出します。",
+  "ja": "秋|もう一度{n}匹（黄色の輪は残した鯉）|品評会に出す1匹をタップ|錦鯉品評会|あなたの鯉|お隣の池の鯉|優勝|準優勝|この鯉は、​あなたが​見送った​子でした。|初夏と秋の2回選び、最後の1匹を品評会に出します。",
   "en": "Autumn|Autumn: choose {n} again (yellow rings are yours)|Tap one koi to enter in the show|Koi Show|Your koi|Neighbor's koi|Winner|Runner-up|You let this one go.|Choose in early summer and again in autumn, then enter one koi in the show.",
   "es": "Otoño|Otoño: elige {n} otra vez (el aro amarillo marca las tuyas)|Toca la koi que irá al concurso|Concurso de koi|Tu koi|La koi del vecino|Primer premio|Segundo premio|A esta la dejaste ir.|Elige a principios de verano y otra vez en otoño; luego presenta una koi al concurso.",
   "pt": "Outono|Outono: escolha {n} de novo (o anel amarelo marca as suas)|Toque na carpa que vai ao concurso|Concurso de carpas|Sua carpa|Carpa do vizinho|Primeiro lugar|Segundo lugar|Esta você deixou ir.|Escolha no início do verão e de novo no outono; depois leve uma carpa ao concurso.",

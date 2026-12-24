@@ -26,7 +26,7 @@ h1{font-size:clamp(34px,10vw,58px);max-width:13em;text-align:center;text-shadow:
 #lang option{color:#000;background:#fff}
 
 .hud{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;max-width:520px;margin:auto;padding:calc(8px + env(safe-area-inset-top)) 16px 0}
-#goal{font-weight:700;font-size:17px;line-height:1.3;text-shadow:0 1px 4px #000a}
+#goal{text-wrap:balance;font-weight:700;font-size:17px;line-height:1.3;text-shadow:0 1px 4px #000a}
 #time{font:800 38px/1 var(--sans);font-variant-numeric:tabular-nums;min-width:1.3em;text-align:end;text-shadow:0 1px 4px #000a}
 .bar{grid-column:1/-1;height:6px;border-radius:3px;background:#0006;overflow:hidden}
 #bar{display:block;height:100%;background:#fff;transform-origin:left}
@@ -34,6 +34,7 @@ h1{font-size:clamp(34px,10vw,58px);max-width:13em;text-align:center;text-shadow:
 .hurry #time{color:#ffd35c}.hurry #bar{background:#ffd35c}
 #keep{position:absolute;transform:translate(-50%,-100%);font-weight:700;font-size:15px;white-space:nowrap;text-shadow:0 1px 4px #000c}
 #decide{position:absolute;transform:translate(-50%,-50%);padding:10px 6px;font-size:17px;line-height:1.2;pointer-events:auto;min-height:64px;transition:opacity .2s}
+#decide:lang(ja),.pond b:lang(ja){white-space:nowrap}
 #decide:disabled{opacity:0;pointer-events:none}
 #hint{position:absolute;left:50%;transform:translate(-50%,-50%);background:#14302bee;padding:10px 16px;border-radius:10px;font-weight:700;opacity:0;transition:opacity .2s;width:max-content;max-width:88vw;text-align:center}
 #hint.on{opacity:1}
@@ -42,6 +43,7 @@ h1{font-size:clamp(34px,10vw,58px);max-width:13em;text-align:center;text-shadow:
 #stamps span{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;text-align:center;font:700 19px/1.15 var(--display),serif;padding:9px 10px;border-radius:7px;max-width:31vw;overflow-wrap:break-word}
 #stamps .yes{background:var(--red);box-shadow:0 0 0 2px #fff;animation:stamp .35s cubic-bezier(.2,1.6,.4,1) both}
 #stamps .no{background:#04251fd9;font-size:16px;animation:stamp .3s both}
+@media(max-width:350px){#stamps span{font-size:14px!important;padding:6px 6px}}
 @keyframes stamp{from{opacity:0;scale:2.2}}
 
 .sheet{background:var(--paper);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -90,7 +92,7 @@ h1{font-size:clamp(34px,10vw,58px);max-width:13em;text-align:center;text-shadow:
 @media(min-aspect-ratio:1/1){
 .title{flex-direction:row;align-items:center;justify-content:center;gap:clamp(24px,8vw,140px);padding:16px max(24px,env(safe-area-inset-left))}
 .title h1{max-width:min(48vw,12em);font-size:clamp(26px,min(4.6vw,9vh),64px)}
-.title .menu{flex:none;width:min(300px,40vw)}
+.title .menu{flex:none;width:min(300px,max(40vw,248px))}
 :lang(ja) .title h1{order:1;align-self:center;margin:0;font-size:clamp(34px,min(12vh,10vw),96px);max-width:none}
 }
 
@@ -98,6 +100,7 @@ h1{font-size:clamp(34px,10vw,58px);max-width:13em;text-align:center;text-shadow:
 .show>h2{text-align:center;font-size:30px;padding-top:calc(3vh + env(safe-area-inset-top));text-shadow:0 2px 10px #000}
 .name{position:absolute;transform:translate(-50%,-100%);width:max-content;font-weight:700;font-size:15px;line-height:1.2;text-align:center;text-shadow:0 1px 4px #000,0 0 8px #0008}
 #board{position:absolute;inset-inline:16px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:480px;margin:auto;background:#fdfbf5;color:var(--ink);border-radius:10px;padding:10px 14px;display:grid;gap:5px;direction:ltr}
+.name:lang(ja){white-space:nowrap}
 .row{display:grid;grid-template-columns:1fr 5.2em 1fr;gap:8px;align-items:center;text-align:center}
 .row em{font-style:normal;font-weight:700;font-size:14px;line-height:1.2}
 .row>span{display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .3s}
@@ -112,14 +115,15 @@ h1{font-size:clamp(34px,10vw,58px);max-width:13em;text-align:center;text-shadow:
 #seen.on{opacity:1;transform:translate(-50%,-50%)}
 #seen span{display:block;background:#cfe3e3;border-radius:6px;overflow:hidden}
 #seen canvas{display:block;margin:auto;height:min(24vh,190px)}
+#seen p:lang(ja){word-break:keep-all}
 #seen p{font-weight:700;font-size:14px;line-height:1.3;padding:5px 0 0;text-align:center}
-@media(min-aspect-ratio:3/2){
-#board{inset-inline:auto;left:calc(50% + 40vh);bottom:50%;transform:translateY(50%);width:min(300px,calc(50vw - 40vh - 12px));padding:8px}
+@media(min-aspect-ratio:13/10){
+#board{inset-inline:auto;left:auto;right:12px;margin:0;bottom:50%;transform:translateY(50%);padding:8px}
 .row{grid-template-columns:1fr 4.2em 1fr;gap:4px}
 .show>h2{text-align:start;padding-inline-start:20px;max-width:calc(50vw - 38vh);font-size:clamp(18px,3vw,34px)}
 .name{font-size:13px}
 }
-@media(max-height:480px){#seen{width:104px;padding:4px}#seen p{font-size:13px;line-height:1.15;padding-top:3px}#stamps span{font-size:14px!important;padding:4px 8px}.row i{display:none!important}.row span{justify-content:center}}
+@media(max-height:480px){#seen{width:120px;padding:4px}#seen canvas{height:20vh}#seen p{font-size:13px;line-height:1.15;padding-top:3px}#stamps span{font-size:14px!important;padding:4px 8px}.row i{display:none!important}.row span{justify-content:center}}
 
 #hero{position:relative;background:#0d4a3d;color:#fff;border-radius:10px;overflow:hidden;padding:12px 14px;text-align:center}
 #hero canvas{display:block;width:100%;height:auto;margin-block:-4px}
@@ -169,3 +173,8 @@ h1{font-size:clamp(34px,10vw,58px);max-width:13em;text-align:center;text-shadow:
 .banner .howto .page{padding-bottom:80px}
 .banner #ui>.pause{padding-bottom:74px}
 @media(max-height:700px) and (max-aspect-ratio:1/1){.banner h1:lang(ja){font-size:min(13vw,5.8vh)}}
+/* 「た。」だけが次の行に残らないように、文節の切れ目で、行の長さをそろえて折る */
+p,li{text-wrap:balance}
+p:lang(ja),li:lang(ja){word-break:auto-phrase}
+.mark:lang(ja){white-space:nowrap}
+@media(max-width:480px){.fish .mark:lang(ja){font-size:min(20px,4.7vw)}}

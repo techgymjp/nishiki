@@ -62,12 +62,14 @@ function makeSumi(rng, good) {
     : { u: lerp(0.26, 0.92, rng()), v: lerp(-0.4, 0.4, rng()), ru: lerp(0.014, 0.022, rng()), rv: lerp(0.04, 0.06, rng()) }));
 }
 
+// 黒の散り方だけが惜しい子。ほかは名魚と並ぶ
+export const isSpeckled = (bp) => bp.faults.length === 1 && bp.faults[0] === 'sumi';
+
 function makeBlueprint(rng, faults, variety = 'kohaku') {
-  const isChampion = faults.length === 0;
+  const range = !faults.length ? CONFIG.championRange : isSpeckled({ faults }) ? CONFIG.speckledRange : CONFIG.okRange;
   const bp = { seed: Math.floor(rng() * 1e9), variety, faults, layoutFault: null };
   for (const k of traitsOf(bp)) {
-    bp[k] = between(rng, faults.includes(k) ? CONFIG.faultRange
-      : isChampion ? CONFIG.championRange : CONFIG.okRange);
+    bp[k] = between(rng, faults.includes(k) ? CONFIG.faultRange : range);
   }
   if (faults.includes('layout')) {
     bp.layoutFault = ['front', 'rear', 'side', 'few'][Math.floor(rng() * 4)];
@@ -97,7 +99,8 @@ export const total = (bp) => bp.body + bp.red + pattern(bp);
 
 // 2回目の桶。残した中の名魚と合わせて、いつも champions 匹になるよう新しい鯉を足す
 export function autumnTub(own, pool) {
-  const champs = pool.filter(isChampion), rest = pool.filter((b) => !isChampion(b));
+  const champs = pool.filter(isChampion), others = pool.filter((b) => !isChampion(b));
+  const rest = [...others.filter(isSpeckled), ...others.filter((b) => !isSpeckled(b))]; // 黒だけ惜しい子は、秋にも必ず入れる
   const add = CONFIG.champions - own.filter(isChampion).length;
   return [...own, ...champs.slice(0, add), ...rest.slice(0, CONFIG.fryCount - own.length - add)];
 }

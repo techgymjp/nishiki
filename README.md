@@ -60,7 +60,7 @@ three.js 0.180.0（MIT）を `vendor/` に同梱。
 3. GitHub Secrets に署名鍵（`ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD`）があれば、Google Play 用の署名付き AAB を作り、Artifact `nishiki-release-aab` に上げる
 4. 仮想のスマホで起動し、画面を Artifact `nishiki-smoke` に残す
 
-AdMob のアプリ ID は `scripts/app-names.mjs`（`strings.xml` を作る元）、本番の広告ユニット ID は `js/ads.js` の `UNITS.android.production` に入れる。いまは本番の ID が空なので、Google Play 用の AAB には広告が出ない。
+AdMob のアプリ ID は `scripts/app-names.mjs`（`strings.xml` を作る元）、本番の広告ユニット ID は `js/ads.js` の `UNITS.android.production` に入れる。本番の広告が出るのは Google Play 用の AAB だけで、確認用 APK はテスト広告。
 
 ストアの掲載文と画像は `docs/store/`。
 
