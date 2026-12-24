@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>錦鯉の目利き</title>
+<meta name="description" content="泳ぐ稚魚から未来の名魚を見抜け！残した鯉が目の前で育つ、10秒の目利き3Dゲーム。">
+<meta name="theme-color" content="#0b3a31">
+<meta property="og:title" content="錦鯉の目利き / Koi Judge: Spot the Champion">
+<meta property="og:description" content="この中に、未来の日本一がいる。10秒で見抜け。 Ten seconds to spot tomorrow's champion koi.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://techgymjp.github.io/nishiki/">
+<meta property="og:image" content="https://techgymjp.github.io/nishiki/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="vendor/three.core.min.js">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-state="title">
+<canvas id="view"></canvas>
+
+<main id="ui">
+  <section class="title">
+    <h1 data-t="title">錦鯉の目利き</h1>
+    <div class="menu">
+      <button id="start" class="main" disabled><span id="startLabel"></span><i id="load"></i></button>
+      <button id="how" class="plain" data-t="how"></button>
+      <select id="lang" aria-label="Language"></select>
+    </div>
+  </section>
+
+  <section class="play">
+    <div class="hud"><p id="goal"></p><b id="time" dir="ltr"></b><div class="bar"><i id="bar"></i></div></div>
+    <p id="keep"></p>
+    <button id="decide" class="main" data-t="decide"></button>
+    <p id="hint" role="status"></p>
+  </section>
+
+  <section class="grow"><p id="age"></p><div id="stamps"></div></section>
+
+  <section class="howto sheet">
+    <div class="page">
+      <h2 data-t="how"></h2>
+      <p id="rule" class="lead"></p>
+      <ul><li data-t="h_scoop"></li><li data-t="h_back"></li><li data-t="h_rest"></li><li class="pc" data-t="pc"></li></ul>
+      <h3 data-t="h_look"></h3>
+      <div id="example"></div>
+      <p data-t="h_red"></p>
+      <div id="tune" hidden></div>
+      <button id="back" class="main" data-t="back"></button>
+    </div>
+  </section>
+
+  <section class="result sheet">
+    <div class="page">
+      <h2 id="head"></h2>
+      <p id="got" class="lead"></p>
+      <div id="missed"></div>
+      <h3 data-t="picks"></h3>
+      <div id="picks"></div>
+      <p id="rate"></p>
+    </div>
+    <div class="foot"><button id="again" class="main" data-t="again"></button><button id="share" class="second" data-t="share"></button></div>
+  </section>
+  <p id="toast" role="status"></p>
+</main>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
