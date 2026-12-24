@@ -26,7 +26,9 @@
   <section class="title">
     <h1 data-t="title">錦鯉の目利き</h1>
     <div class="menu">
-      <button id="start" class="main" disabled><span id="startLabel"></span><i id="load"></i></button>
+      <button id="pond1" class="main pond" disabled><span></span><i></i></button>
+      <button id="pond2" class="main pond" disabled><span></span><i></i></button>
+      <button id="mine" class="plain" data-t="mypond"></button>
       <button id="how" class="plain" data-t="how"></button>
       <select id="lang" aria-label="Language"></select>
     </div>
@@ -57,6 +59,11 @@
       <h3 data-t="h_look"></h3>
       <div id="example"></div>
       <p data-t="h_red"></p>
+      <h3 data-t="v_sanke"></h3>
+      <p data-t="h_sanke"></p>
+      <div id="example2"></div>
+      <h3 data-t="score"></h3>
+      <p data-t="h_score"></p>
       <div id="tune" hidden></div>
       <button id="back" class="main" data-t="back"></button>
     </div>
@@ -64,14 +71,22 @@
 
   <section class="result sheet">
     <div class="page">
-      <h2 id="head"></h2>
+      <div id="hero"></div>
+      <div id="stats"></div>
+      <div id="breakdown"></div>
       <p id="got" class="lead"></p>
       <div id="missed"></div>
       <h3 data-t="picks"></h3>
       <div id="picks"></div>
-      <p id="rate"></p>
+      <div id="trend"><h3 data-t="trend"></h3><div id="bars" dir="ltr"></div></div>
     </div>
-    <div class="foot"><button id="again" class="main" data-t="again"></button><button id="share" class="second" data-t="share"></button></div>
+    <div class="foot"><button id="again" class="main" data-t="again"></button><button id="share" class="second" data-t="share"></button><button id="home" class="plain light" data-t="back"></button><button id="toPond" class="plain light" data-t="mypond"></button></div>
+  </section>
+  <section class="mypond">
+    <h2 data-t="mypond"></h2>
+    <p id="empty" data-t="empty"></p>
+    <div class="ends"><button id="leave" class="second" data-t="back"></button><button id="more" class="second" data-t="more"></button></div>
+    <div id="card" hidden><div id="cardBody"></div><button id="closeCard" class="main" data-t="back"></button></div>
   </section>
   <p id="toast" role="status"></p>
 </main>

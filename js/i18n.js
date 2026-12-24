@@ -1,12 +1,12 @@
 // 20言語の文言。1行が1項目で、並びは KEYS と同じ。
-const KEYS = `title start how back loading goal keep decide full year champ almost got away perfect pond picks gift baby adult
+const KEYS = `title how back loading goal keep decide full year champ almost got away perfect pond picks gift baby adult
 g_body g_red g_edge g_layout b_body b_red b_edge b_front b_rear b_side b_few s_body s_color s_pattern
-h_scoop h_back h_rule h_look h_red h_rest pc rate share again copied nogl
-autumn goal2 final show yours rival win second seen h_flow`.split(/\s+/);
+h_scoop h_back h_rule h_look h_red h_rest pc share again copied nogl
+autumn goal2 final show yours rival win second seen h_flow
+pond1 pond2 mypond empty more joined score best acc eye fast trend g_sumi b_sumi h_sanke h_score v_kohaku v_sanke`.split(/\s+/);
 
 const RAW = {
   ja: ['日本語', `錦鯉の目利き
-はじめる
 遊び方
 戻る
 準備しています
@@ -46,13 +46,11 @@ const RAW = {
 稚魚の赤は淡いオレンジ色です。育つと濃い赤になります。
 選ばなかった稚魚は、お隣の池へ引っ越します。
 パソコン：マウスでクリック。Enterキーで開始と決定。
-的中率：最初の5回 {a}% → 最近の5回 {b}%
 シェア
 もう1回
 コピーしました
 このブラウザでは3Dを表示できません。`],
   en: ['English', `Koi Judge: Spot the Champion
-Start
 How to play
 Back
 Getting ready
@@ -92,13 +90,11 @@ What to look for
 Red markings start out pale orange and deepen as the koi grows.
 Koi you don't choose move to the neighbor's pond.
 On a computer: click with the mouse. Press Enter to start or finish.
-Accuracy: first 5 rounds {a}% → last 5 rounds {b}%
 Share
 Play again
 Copied
 This browser can't show 3D graphics.`],
   es: ['Español', `Ojo de experto: descubre la carpa koi campeona
-Empezar
 Cómo jugar
 Volver
 Preparando
@@ -138,13 +134,11 @@ En qué fijarse
 Las manchas rojas empiezan de un naranja pálido y se intensifican al crecer.
 Las koi que no eliges se mudan al estanque vecino.
 En el ordenador: haz clic con el ratón. Pulsa Enter para empezar o terminar.
-Aciertos: primeras 5 partidas {a}% → últimas 5 partidas {b}%
 Compartir
 Jugar otra vez
 Copiado
 Este navegador no puede mostrar gráficos 3D.`],
   pt: ['Português', `Olho de mestre: descubra a carpa campeã
-Começar
 Como jogar
 Voltar
 Preparando
@@ -184,13 +178,11 @@ O que observar
 As manchas vermelhas começam em laranja claro e escurecem com o crescimento.
 As carpas que você não escolhe se mudam para o lago vizinho.
 No computador: clique com o mouse. Aperte Enter para começar ou terminar.
-Acertos: primeiras 5 rodadas {a}% → últimas 5 rodadas {b}%
 Compartilhar
 Jogar de novo
 Copiado
 Este navegador não consegue mostrar gráficos 3D.`],
   de: ['Deutsch', `Koi-Kenner: Finde den Champion
-Starten
 Spielanleitung
 Zurück
 Wird vorbereitet
@@ -230,13 +222,11 @@ Darauf kommt es an
 Rote Flecken sind anfangs blassorange und werden mit dem Wachsen kräftiger.
 Koi, die du nicht auswählst, ziehen in den Nachbarteich um.
 Am Computer: mit der Maus klicken. Mit Enter starten oder abschließen.
-Trefferquote: erste 5 Runden {a} % → letzte 5 Runden {b} %
 Teilen
 Noch einmal
 Kopiert
 Dieser Browser kann keine 3D-Grafik anzeigen.`],
   fr: ['Français', `L’œil du maître : trouvez la carpe championne
-Commencer
 Comment jouer
 Retour
 Préparation
@@ -276,13 +266,11 @@ Ce qu’il faut regarder
 Les taches rouges sont d’abord orange pâle, puis foncent en grandissant.
 Les carpes non choisies partent vivre dans l’étang voisin.
 Sur ordinateur : cliquez avec la souris. Entrée pour commencer ou terminer.
-Réussite : 5 premières parties {a} % → 5 dernières {b} %
 Partager
 Rejouer
 Copié
 Ce navigateur ne peut pas afficher la 3D.`],
   it: ['Italiano', `Occhio da maestro: trova la carpa campionessa
-Inizia
 Come si gioca
 Indietro
 Preparazione
@@ -322,13 +310,11 @@ Cosa guardare
 Le macchie rosse nascono arancione chiaro e diventano più intense con la crescita.
 Le carpe che non scegli si trasferiscono nello stagno vicino.
 Al computer: fai clic con il mouse. Premi Invio per iniziare o finire.
-Precisione: prime 5 partite {a}% → ultime 5 partite {b}%
 Condividi
 Gioca ancora
 Copiato
 Questo browser non può mostrare la grafica 3D.`],
   ko: ['한국어', `비단잉어 감별사: 미래의 챔피언을 찾아라
-시작하기
 게임 방법
 뒤로
 준비 중
@@ -368,13 +354,11 @@ Questo browser non può mostrare la grafica 3D.`],
 빨간 무늬는 처음엔 옅은 주황색이고, 자라면서 진해져요.
 고르지 않은 잉어는 이웃 연못으로 이사해요.
 컴퓨터: 마우스로 클릭하세요. Enter 키로 시작하거나 결정해요.
-적중률: 처음 5판 {a}% → 최근 5판 {b}%
 공유
 다시 하기
 복사했어요
 이 브라우저에서는 3D를 표시할 수 없어요.`],
   'zh-Hant': ['繁體中文', `錦鯉鑑定師：找出未來冠軍
-開始
 玩法說明
 返回
 準備中
@@ -414,13 +398,11 @@ Questo browser non può mostrare la grafica 3D.`],
 紅色花紋一開始是淡橘色，長大後會變深。
 沒被選中的幼魚會搬到隔壁的池塘。
 電腦：用滑鼠點選。按 Enter 鍵開始或決定。
-命中率：最初 5 回 {a}% → 最近 5 回 {b}%
 分享
 再玩一次
 已複製
 這個瀏覽器無法顯示 3D 畫面。`],
   id: ['Bahasa Indonesia', `Juri Koi: Temukan Sang Juara
-Mulai
 Cara bermain
 Kembali
 Menyiapkan
@@ -460,13 +442,11 @@ Yang perlu diperhatikan
 Corak merah awalnya oranye pucat, lalu makin pekat saat koi tumbuh.
 Koi yang tidak dipilih pindah ke kolam tetangga.
 Di komputer: klik dengan mouse. Tekan Enter untuk mulai atau selesai.
-Ketepatan: 5 ronde pertama {a}% → 5 ronde terakhir {b}%
 Bagikan
 Main lagi
 Tersalin
 Browser ini tidak dapat menampilkan grafik 3D.`],
   ru: ['Русский', `Знаток карпов кои: найди чемпиона
-Начать
 Как играть
 Назад
 Подготовка
@@ -506,13 +486,11 @@ Browser ini tidak dapat menampilkan grafik 3D.`],
 Красные пятна сначала бледно-оранжевые и темнеют с ростом.
 Кои, которых вы не выбрали, переезжают в соседний пруд.
 На компьютере: щёлкайте мышью. Enter — начать или закончить.
-Точность: первые 5 игр {a}% → последние 5 игр {b}%
 Поделиться
 Ещё раз
 Скопировано
 Этот браузер не поддерживает 3D-графику.`],
   vi: ['Tiếng Việt', `Tinh mắt chọn cá Koi: Tìm nhà vô địch
-Bắt đầu
 Cách chơi
 Quay lại
 Đang chuẩn bị
@@ -552,13 +530,11 @@ Cần chú ý
 Đốm đỏ lúc đầu có màu cam nhạt và đậm dần khi cá lớn.
 Những con bạn không chọn sẽ chuyển sang ao hàng xóm.
 Trên máy tính: nhấp chuột. Nhấn Enter để bắt đầu hoặc kết thúc.
-Độ chính xác: 5 lượt đầu {a}% → 5 lượt gần nhất {b}%
 Chia sẻ
 Chơi lại
 Đã sao chép
 Trình duyệt này không hiển thị được đồ họa 3D.`],
   tr: ['Türkçe', `Koi Ustası: Şampiyonu Bul
-Başla
 Nasıl oynanır
 Geri
 Hazırlanıyor
@@ -598,13 +574,11 @@ Nelere bakmalı
 Kırmızı lekeler önce soluk turuncudur, balık büyüdükçe koyulaşır.
 Seçmediğin koiler komşu gölete taşınır.
 Bilgisayarda: fareyle tıkla. Başlamak veya bitirmek için Enter'a bas.
-İsabet: ilk 5 tur %{a} → son 5 tur %{b}
 Paylaş
 Tekrar oyna
 Kopyalandı
 Bu tarayıcı 3D grafik gösteremiyor.`],
   th: ['ไทย', `เซียนปลาคาร์ป: ตามหาแชมป์ในอนาคต
-เริ่ม
 วิธีเล่น
 กลับ
 กำลังเตรียม
@@ -644,13 +618,11 @@ Bu tarayıcı 3D grafik gösteremiyor.`],
 ลายสีแดงตอนแรกจะเป็นสีส้มอ่อน แล้วเข้มขึ้นเมื่อโต
 ปลาที่คุณไม่ได้เลือกจะย้ายไปอยู่บ่อข้างบ้าน
 บนคอมพิวเตอร์: คลิกด้วยเมาส์ กด Enter เพื่อเริ่มหรือตกลง
-ความแม่นยำ: 5 รอบแรก {a}% → 5 รอบล่าสุด {b}%
 แชร์
 เล่นอีกครั้ง
 คัดลอกแล้ว
 เบราว์เซอร์นี้แสดงภาพ 3D ไม่ได้`],
   ar: ['العربية', `خبير أسماك الكوي: اكتشف البطل
-ابدأ
 طريقة اللعب
 رجوع
 جارٍ التحضير
@@ -690,13 +662,11 @@ Bu tarayıcı 3D grafik gösteremiyor.`],
 تبدأ البقع الحمراء بلون برتقالي باهت ثم تغمق مع النمو.
 الأسماك التي لا تختارها تنتقل إلى بركة الجيران.
 على الكمبيوتر: انقر بالفأرة. اضغط Enter للبدء أو الإنهاء.
-الدقة: أول 5 جولات {a}% ← آخر 5 جولات {b}%
 مشاركة
 العب مجددًا
 تم النسخ
 هذا المتصفح لا يستطيع عرض الرسوم ثلاثية الأبعاد.`],
   hi: ['हिन्दी', `कोई मछली के पारखी: भावी चैंपियन पहचानो
-शुरू करें
 कैसे खेलें
 वापस
 तैयारी हो रही है
@@ -736,13 +706,11 @@ Bu tarayıcı 3D grafik gösteremiyor.`],
 लाल निशान शुरू में हल्के नारंगी होते हैं और बढ़ने पर गहरे हो जाते हैं।
 जिन्हें आप नहीं चुनते, वे पड़ोसी के तालाब में चली जाती हैं।
 कंप्यूटर पर: माउस से क्लिक करें। शुरू या पूरा करने के लिए Enter दबाएँ।
-सटीकता: पहले 5 दौर {a}% → पिछले 5 दौर {b}%
 शेयर करें
 फिर खेलें
 कॉपी हो गया
 यह ब्राउज़र 3D ग्राफ़िक्स नहीं दिखा सकता।`],
   bn: ['বাংলা', `কই কার্পের জহুরি: ভবিষ্যতের চ্যাম্পিয়ন খুঁজুন
-শুরু করুন
 কীভাবে খেলবেন
 ফিরে যান
 প্রস্তুত হচ্ছে
@@ -782,13 +750,11 @@ Bu tarayıcı 3D grafik gösteremiyor.`],
 লাল দাগ প্রথমে হালকা কমলা থাকে, বড় হলে গাঢ় হয়।
 যেগুলো বাছেন না, সেগুলো পাশের পুকুরে চলে যায়।
 কম্পিউটারে: মাউস দিয়ে ক্লিক করুন। শুরু বা শেষ করতে Enter চাপুন।
-নির্ভুলতা: প্রথম ৫ বার {a}% → শেষ ৫ বার {b}%
 শেয়ার
 আবার খেলুন
 কপি হয়েছে
 এই ব্রাউজারে 3D গ্রাফিক্স দেখানো যায় না।`],
   ur: ['اردو', `کوئی مچھلی کے پارکھی: مستقبل کا چیمپئن پہچانیں
-شروع کریں
 کیسے کھیلیں
 واپس
 تیاری ہو رہی ہے
@@ -828,13 +794,11 @@ Bu tarayıcı 3D grafik gösteremiyor.`],
 سرخ نشان شروع میں ہلکے نارنجی ہوتے ہیں اور بڑھنے پر گہرے ہو جاتے ہیں۔
 جنہیں آپ نہیں چنتے وہ پڑوسی کے تالاب میں چلی جاتی ہیں۔
 کمپیوٹر پر: ماؤس سے کلک کریں۔ شروع یا ختم کرنے کے لیے Enter دبائیں۔
-درستگی: پہلے 5 دور {a}% ← آخری 5 دور {b}%
 شیئر کریں
 دوبارہ کھیلیں
 کاپی ہو گیا
 یہ براؤزر 3D گرافکس نہیں دکھا سکتا۔`],
   sw: ['Kiswahili', `Mtambuzi wa Samaki Koi: Mtafute Bingwa
-Anza
 Jinsi ya kucheza
 Rudi
 Inaandaliwa
@@ -874,13 +838,11 @@ Mambo ya kuangalia
 Madoa mekundu huanza na rangi ya machungwa hafifu, kisha hukolea samaki anapokua.
 Samaki usiowachagua huhamia bwawa la jirani.
 Kwenye kompyuta: bofya kwa kipanya. Bonyeza Enter kuanza au kumaliza.
-Usahihi: raundi 5 za kwanza {a}% → raundi 5 za mwisho {b}%
 Shiriki
 Cheza tena
 Imenakiliwa
 Kivinjari hiki hakiwezi kuonyesha picha za 3D.`],
   ta: ['தமிழ்', `கோய் மீன் வல்லுநர்: வருங்கால சாம்பியனைக் கண்டுபிடி
-தொடங்கு
 விளையாடும் முறை
 பின்செல்
 தயாராகிறது
@@ -920,7 +882,6 @@ Kivinjari hiki hakiwezi kuonyesha picha za 3D.`],
 சிவப்புப் புள்ளிகள் முதலில் வெளிர் ஆரஞ்சாக இருந்து, வளர வளர அடர்த்தியாகும்.
 நீங்கள் தேர்வு செய்யாத மீன்கள் பக்கத்துக் குளத்திற்குச் செல்லும்.
 கணினியில்: மவுஸால் கிளிக் செய்யுங்கள். தொடங்க அல்லது முடிக்க Enter அழுத்துங்கள்.
-துல்லியம்: முதல் 5 சுற்று {a}% → கடைசி 5 சுற்று {b}%
 பகிர்
 மீண்டும் விளையாடு
 நகலெடுக்கப்பட்டது
@@ -951,8 +912,32 @@ const SHOW = {
   "ta": "இலையுதிர் காலம்|இலையுதிர் காலம்: மீண்டும் {n} தேர்வு (மஞ்சள் வளையம் உங்கள் மீன்)|போட்டிக்கு அனுப்பும் மீனைத் தட்டுங்கள்|கோய் மீன் போட்டி|உங்கள் மீன்|பக்கத்து வீட்டு மீன்|முதல் பரிசு|இரண்டாம் பரிசு|இதை நீங்கள் போக விட்டீர்கள்.|கோடைத் தொடக்கத்திலும் இலையுதிர் காலத்திலும் தேர்வு செய்து, ஒரு மீனைப் போட்டிக்கு அனுப்புங்கள்.",
 };
 
+// 段階3（大正三色、得点、自分の池）の文言
+const POND = {
+  "ja": "はじめての池|三色の池|自分の池|品評会に出した鯉が、ここで泳ぎます。|ほかの鯉を見る|この鯉は、自分の池に入りました。|得点|最高|的中率|目利き|早決め|的中率の移り変わり|うっすらした影がまとまっている（のちの黒）|影が細かく散っている|大正三色の黒は、あとから出てきます。稚魚のうちは、うっすらした影が目印です。|名魚を続けて当てると点が増えます。早く決めると、残り時間も点になります。|紅白|大正三色",
+  "en": "Beginner's pond|Sanke pond|My pond|Koi you enter in the show will swim here.|See other koi|This koi now lives in your pond.|Score|Best|Accuracy|Good eye|Quick choice|Your accuracy over time|Faint shadows in neat groups (future black)|Shadows scattered in tiny specks|A Sanke's black markings appear later. In babies, look for faint shadows.|Champions in a row score more. Choose early and the time left adds points.|Kohaku|Taisho Sanke",
+  "es": "Estanque inicial|Estanque Sanke|Mi estanque|Aquí nadarán las koi que lleves al concurso.|Ver otras koi|Esta koi ya vive en tu estanque.|Puntos|Récord|Aciertos|Buen ojo|Rapidez|Tus aciertos con el tiempo|Sombras tenues bien agrupadas (futuro negro)|Sombras dispersas en motitas|El negro de la Sanke aparece más tarde. En las crías, busca sombras tenues.|Acertar varias seguidas da más puntos. Si decides pronto, el tiempo restante también suma.|Kohaku|Taisho Sanke",
+  "pt": "Lago inicial|Lago Sanke|Meu lago|As carpas que forem ao concurso vão nadar aqui.|Ver outras carpas|Esta carpa agora vive no seu lago.|Pontos|Recorde|Acertos|Bom olho|Rapidez|Seus acertos ao longo do tempo|Sombras leves bem agrupadas (futuro preto)|Sombras espalhadas em pintinhas|O preto da Sanke aparece mais tarde. Nos filhotes, procure sombras leves.|Acertar várias seguidas vale mais. Se decidir cedo, o tempo restante vira pontos.|Kohaku|Taisho Sanke",
+  "de": "Anfängerteich|Sanke-Teich|Mein Teich|Koi, die du zur Schau schickst, schwimmen hier.|Andere Koi ansehen|Dieser Koi lebt jetzt in deinem Teich.|Punkte|Rekord|Trefferquote|Gutes Auge|Schnelle Wahl|Deine Trefferquote im Verlauf|Zarte Schatten in klaren Gruppen (später schwarz)|Schatten in kleinen Sprenkeln verstreut|Das Schwarz des Sanke erscheint erst später. Achte bei Jungfischen auf zarte Schatten.|Mehrere Champions in Folge bringen mehr Punkte. Wer früh wählt, bekommt Punkte für die Restzeit.|Kohaku|Taisho Sanke",
+  "fr": "Étang débutant|Étang Sanke|Mon étang|Les carpes présentées au concours nageront ici.|Voir d’autres carpes|Cette carpe vit maintenant dans votre étang.|Score|Record|Réussite|Bon œil|Rapidité|Votre réussite au fil du temps|Ombres légères bien groupées (futur noir)|Ombres éparpillées en petits points|Le noir de la Sanke apparaît plus tard. Chez les petits, cherchez des ombres légères.|Plusieurs championnes d’affilée rapportent plus. Le temps restant donne aussi des points.|Kohaku|Taisho Sanke",
+  "it": "Stagno iniziale|Stagno Sanke|Il mio stagno|Le carpe che porti alla mostra nuoteranno qui.|Vedi altre carpe|Questa carpa ora vive nel tuo stagno.|Punti|Record|Precisione|Buon occhio|Rapidità|La tua precisione nel tempo|Ombre tenui ben raggruppate (futuro nero)|Ombre sparse in puntini|Il nero della Sanke compare più tardi. Nei piccoli, cerca ombre tenui.|Più campionesse di fila valgono di più. Se scegli presto, anche il tempo rimasto dà punti.|Kohaku|Taisho Sanke",
+  "ko": "첫 연못|삼색 연못|내 연못|품평회에 나간 잉어가 여기서 헤엄쳐요.|다른 잉어 보기|이 잉어는 이제 내 연못에 살아요.|점수|최고|적중률|안목|빠른 결정|적중률 변화|옅은 그림자가 잘 모여 있음 (나중의 검정)|그림자가 잘게 흩어져 있음|다이쇼 산쇼쿠의 검정은 나중에 나타나요. 새끼 때는 옅은 그림자를 찾으세요.|챔피언을 연달아 맞히면 점수가 커져요. 빨리 정하면 남은 시간도 점수가 돼요.|고하쿠|다이쇼 산쇼쿠",
+  "zh-Hant": "新手池塘|三色池塘|我的池塘|參加過品評會的錦鯉會在這裡游。|看其他錦鯉|這條錦鯉已經住進你的池塘。|得分|最高|命中率|眼力|快速決定|命中率的變化|淡淡的影子聚在一起（日後的黑色）|影子散成細點|大正三色的黑色之後才會出現。幼魚時要找淡淡的影子。|連續選中冠軍，得分會更高。早點決定，剩餘時間也會算分。|紅白|大正三色",
+  "id": "Kolam pemula|Kolam Sanke|Kolamku|Koi yang ikut kontes akan berenang di sini.|Lihat koi lain|Koi ini sekarang tinggal di kolammu.|Skor|Terbaik|Ketepatan|Mata jeli|Cepat memilih|Ketepatanmu dari waktu ke waktu|Bayangan tipis mengelompok rapi (calon hitam)|Bayangan tersebar jadi bintik kecil|Warna hitam Sanke muncul belakangan. Pada anak koi, cari bayangan tipis.|Juara berturut-turut memberi skor lebih besar. Pilih lebih cepat, sisa waktu jadi poin.|Kohaku|Taisho Sanke",
+  "ru": "Пруд новичка|Пруд Санкэ|Мой пруд|Здесь будут плавать кои, побывавшие на выставке.|Другие кои|Этот кои теперь живёт в вашем пруду.|Очки|Рекорд|Точность|Верный глаз|Быстрый выбор|Как меняется ваша точность|Лёгкие тени собраны в пятна (будущий чёрный)|Тени рассыпаны мелкими точками|Чёрный цвет у Тайсё Санкэ появляется позже. У мальков ищите лёгкие тени.|Чемпионы подряд дают больше очков. Оставшееся время тоже приносит очки.|Кохаку|Тайсё Санкэ",
+  "vi": "Ao tập chơi|Ao Sanke|Ao của tôi|Cá đã đi thi sẽ bơi ở đây.|Xem cá khác|Con cá này giờ sống trong ao của bạn.|Điểm|Cao nhất|Độ chính xác|Tinh mắt|Chọn nhanh|Độ chính xác của bạn theo thời gian|Bóng mờ tụ thành mảng (sau này là màu đen)|Bóng mờ rải rác thành đốm nhỏ|Màu đen của Sanke xuất hiện muộn hơn. Ở cá con, hãy tìm bóng mờ.|Chọn đúng liên tiếp được nhiều điểm hơn. Chọn sớm thì thời gian còn lại cũng thành điểm.|Kohaku|Taisho Sanke",
+  "tr": "Başlangıç göleti|Sanke göleti|Benim göletim|Yarışmaya katılan koiler burada yüzer.|Diğer koileri gör|Bu koi artık senin göletinde yaşıyor.|Puan|En iyi|İsabet|Keskin göz|Hızlı seçim|Zaman içinde isabetin|Düzgün kümelenmiş soluk gölgeler (ileride siyah)|Küçük benekler halinde dağınık gölgeler|Sanke'nin siyahı sonradan ortaya çıkar. Yavrularda soluk gölgeleri ara.|Art arda şampiyon bulmak daha çok puan getirir. Erken seçersen kalan süre de puan olur.|Kohaku|Taisho Sanke",
+  "th": "บ่อมือใหม่|บ่อซันเก้|บ่อของฉัน|ปลาที่ส่งเข้าประกวดจะว่ายอยู่ที่นี่|ดูปลาตัวอื่น|ปลาตัวนี้มาอยู่ในบ่อของคุณแล้ว|คะแนน|สูงสุด|ความแม่นยำ|ตาแหลม|ตัดสินใจเร็ว|ความแม่นยำที่ผ่านมา|เงาจางๆ รวมเป็นกลุ่ม (จะเป็นสีดำ)|เงากระจายเป็นจุดเล็กๆ|สีดำของซันเก้จะขึ้นทีหลัง ตอนเป็นลูกปลาให้มองหาเงาจางๆ|เลือกแชมป์ถูกติดกันได้คะแนนมากขึ้น ตัดสินใจเร็ว เวลาที่เหลือก็เป็นคะแนน|โคฮากุ|ไทโช ซันเก้",
+  "ar": "بركة المبتدئين|بركة سانكي|بركتي|هنا تسبح الأسماك التي شاركت في المعرض.|شاهد أسماكًا أخرى|هذه السمكة تعيش الآن في بركتك.|النقاط|الأفضل|الدقة|عين خبيرة|اختيار سريع|تطور دقتك|ظلال خفيفة متجمعة (ستصبح سوداء)|ظلال متناثرة كنقاط صغيرة|يظهر اللون الأسود لدى سانكي لاحقًا. ابحث عن ظلال خفيفة في الصغار.|اختيار أبطال متتالين يمنح نقاطًا أكثر، والوقت المتبقي يضيف نقاطًا أيضًا.|كوهاكو|تايشو سانكي",
+  "hi": "पहला तालाब|सांके तालाब|मेरा तालाब|प्रतियोगिता में गई मछलियाँ यहाँ तैरेंगी।|दूसरी मछलियाँ देखें|यह मछली अब आपके तालाब में रहती है।|अंक|सर्वश्रेष्ठ|सटीकता|पारखी नज़र|जल्दी फ़ैसला|समय के साथ आपकी सटीकता|हल्की छाया साफ़ समूहों में (आगे चलकर काली)|छाया छोटे छींटों में बिखरी|सांके का काला रंग बाद में आता है। बचपन में हल्की छाया ढूँढें।|लगातार चैंपियन चुनने पर ज़्यादा अंक मिलते हैं। जल्दी चुनें तो बचा समय भी अंक देता है।|कोहाकू|ताइशो सांके",
+  "bn": "প্রথম পুকুর|সাঙ্কে পুকুর|আমার পুকুর|প্রতিযোগিতায় পাঠানো মাছ এখানে সাঁতার কাটবে।|অন্য মাছ দেখুন|এই মাছটি এখন আপনার পুকুরে থাকে।|স্কোর|সেরা|নির্ভুলতা|জহুরির চোখ|দ্রুত সিদ্ধান্ত|সময়ের সঙ্গে আপনার নির্ভুলতা|হালকা ছায়া গুছিয়ে আছে (পরে কালো হবে)|ছায়া ছোট ছোট ফোঁটায় ছড়ানো|সাঙ্কের কালো রং পরে আসে। ছোট মাছে হালকা ছায়া খুঁজুন।|পরপর চ্যাম্পিয়ন বাছলে বেশি স্কোর। আগে বাছলে বাকি সময়ও স্কোরে যোগ হয়।|কোহাকু|তাইশো সাঙ্কে",
+  "ur": "پہلا تالاب|سانکے تالاب|میرا تالاب|مقابلے میں گئی مچھلیاں یہاں تیریں گی۔|دوسری مچھلیاں دیکھیں|یہ مچھلی اب آپ کے تالاب میں رہتی ہے۔|اسکور|بہترین|درستگی|پارکھی نظر|جلد فیصلہ|وقت کے ساتھ آپ کی درستگی|ہلکے سائے اکٹھے ہیں (بعد میں سیاہ)|سائے چھوٹے نقطوں میں بکھرے ہوئے|سانکے کا سیاہ رنگ بعد میں آتا ہے۔ بچپن میں ہلکے سائے تلاش کریں۔|لگاتار چیمپئن چننے پر زیادہ اسکور ملتا ہے۔ جلد چنیں تو بچا ہوا وقت بھی اسکور بنتا ہے۔|کوہاکو|تائیشو سانکے",
+  "sw": "Bwawa la kuanzia|Bwawa la Sanke|Bwawa langu|Samaki walioshindana wataogelea hapa.|Ona samaki wengine|Samaki huyu sasa anaishi kwenye bwawa lako.|Alama|Bora zaidi|Usahihi|Jicho kali|Uamuzi wa haraka|Usahihi wako kwa muda|Vivuli hafifu vilivyokusanyika (vitakuwa vyeusi)|Vivuli vilivyotawanyika kama vidoa vidogo|Weusi wa Sanke hutokea baadaye. Kwa wadogo, tafuta vivuli hafifu.|Mabingwa mfululizo huleta alama zaidi. Ukichagua mapema, muda uliobaki huongeza alama.|Kohaku|Taisho Sanke",
+  "ta": "தொடக்கக் குளம்|சாங்கே குளம்|என் குளம்|போட்டிக்குச் சென்ற மீன்கள் இங்கே நீந்தும்.|மற்ற மீன்களைப் பார்|இந்த மீன் இப்போது உங்கள் குளத்தில் வாழ்கிறது.|புள்ளிகள்|சிறந்தது|துல்லியம்|கூரிய கண்|விரைவு முடிவு|காலப்போக்கில் உங்கள் துல்லியம்|மெல்லிய நிழல்கள் சேர்ந்து உள்ளன (பின்னர் கருப்பு)|நிழல்கள் சிறு புள்ளிகளாகச் சிதறி உள்ளன|சாங்கேயின் கருப்பு நிறம் பின்னர் தோன்றும். குஞ்சுகளில் மெல்லிய நிழலைத் தேடுங்கள்.|தொடர்ந்து சாம்பியன்களைத் தேர்ந்தால் அதிக புள்ளிகள். விரைவாக முடிவெடுத்தால் மீதி நேரமும் புள்ளியாகும்.|கோஹாகு|தைஷோ சாங்கே",
+};
+
 export const LANGS = Object.fromEntries(Object.entries(RAW).map(([k, [name, text]]) => {
-  const lines = [...text.split('\n'), ...SHOW[k].split('|')];
+  const lines = [...text.split('\n'), ...SHOW[k].split('|'), ...POND[k].split('|')];
   return [k, { name, count: lines.length, text: Object.fromEntries(KEYS.map((key, i) => [key, lines[i]])) }];
 }));
 export { KEYS };

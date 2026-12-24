@@ -151,6 +151,21 @@ export class Stage {
     this.pondQuad.frustumCulled = false; this.pondQuad.renderOrder = -10;
     this.pond.add(this.pondQuad);
 
+    // 自分の池に浮かぶ睡蓮の葉
+    this.lilies = new THREE.Group(); this.lilies.visible = false;
+    const leaf = this.mat(`varying vec2 vP; void main(){
+        float r = length(vP), a = atan(vP.y, vP.x);
+        if (abs(a) < .20*(1.-r*.4)) discard;
+        float vein = smoothstep(.05,.0,abs(fract(a*2.55)-.5)*r);
+        vec3 c = mix(vec3(.20,.48,.20), vec3(.36,.62,.27), r) * (1.-.12*vein) * mix(1.,.72,smoothstep(.93,1.,r));
+        gl_FragColor = vec4(c,1.); }`, { transparent: true, depthTest: false, vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }' });
+    const disc = new THREE.CircleGeometry(1, 40);
+    this.leaves = [[-1, -0.62, 1.5, 0.4], [-0.72, -0.7, 0.9, 2], [1, 0.36, 1.7, 2.8], [0.78, 0.5, 1, 4.4], [-0.95, 0.6, 1.2, 5.5]].map(([x, z, r, rot]) => {
+      const m = new THREE.Mesh(disc, leaf); m.rotation.set(-Math.PI / 2, 0, rot); m.scale.setScalar(r); m.renderOrder = 7; m.userData = { x, z };
+      this.lilies.add(m); return m;
+    });
+    this.pond.add(this.lilies);
+
     // 育つときに上がる泡
     const N = 70, seed = new Float32Array(N * 3).map(() => Math.random());
     const g = new THREE.BufferGeometry();
@@ -185,6 +200,7 @@ export class Stage {
     this.u.uWipeAt.value.set(0.5 + this.okeBox.x / W, 0.5 - okeZ / H);
     const z0 = this.tubBox.z - this.tubBox.hz, z1 = okeZ + okeH;
     this.water.scale.set(10, z1 - z0, 1); this.water.position.set(0, 0, (z0 + z1) / 2);
+    for (const m of this.leaves) m.position.set(m.userData.x * W / 2, 0.2, m.userData.z * H / 2);
     this.buildTubs();
     this.applyRatio();
   }

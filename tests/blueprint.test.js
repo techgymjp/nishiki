@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../js/config.js';
-import { makeRound, makeRng, isChampion, fryTrait, field, clues, points, autumnTub, TRAITS } from '../js/blueprint.js';
+import { makeRound, makeRng, isChampion, fryTrait, field, clues, points, autumnTub, sumiField, traitsOf, TRAITS } from '../js/blueprint.js';
 
 const rounds = Array.from({ length: 400 }, (_, i) => makeRound(i * 7919 + 1));
 
@@ -17,17 +17,17 @@ test('同じ種からは同じ12匹ができる', () => {
 });
 
 // 稚魚の姿に出ている値だけを、見誤り sigma つきで読んで上位3匹を選ぶ
-function hitRate(keys, sigma) {
+function hitRate(keys, sigma, list = rounds) {
   const rng = makeRng(5);
   const gauss = () => Math.sqrt(-2 * Math.log(rng() + 1e-9)) * Math.cos(6.2832 * rng());
   let hits = 0;
-  for (const r of rounds) {
+  for (const r of list) {
     hits += r
-      .map((bp) => ({ bp, s: Math.min(1, ...keys.map((k) => fryTrait(bp, k) + sigma * gauss())) }))
+      .map((bp) => ({ bp, s: Math.min(1, ...(keys || traitsOf(bp)).map((k) => fryTrait(bp, k) + sigma * gauss())) }))
       .sort((a, b) => b.s - a.s).slice(0, CONFIG.keepMax)
       .filter((x) => isChampion(x.bp)).length;
   }
-  return hits / (rounds.length * CONFIG.champions);
+  return hits / (list.length * CONFIG.champions);
 }
 
 test('見る力が上がるほど的中率が上がる（運だけにならない）', () => {
@@ -89,4 +89,37 @@ test('品評会で、欠点のある鯉が名魚に勝つことはない', () =>
   const all = rounds.flat();
   const worst = Math.min(...all.filter(isChampion).map(points)), best = Math.max(...all.filter((b) => !isChampion(b)).map(points));
   assert.ok(worst > best, `${worst} > ${best}`);
+});
+
+const sankeRounds = Array.from({ length: 300 }, (_, i) => makeRound(i * 104729 + 3, { sanke: true }));
+
+test('三色の池：名魚は3匹で、黒を見落とすと当てにくくなる', () => {
+  for (const r of sankeRounds) assert.equal(r.filter(isChampion).length, CONFIG.champions);
+  const share = sankeRounds.flat().filter((b) => b.variety === 'sanke').length / sankeRounds.flat().length;
+  assert.ok(share > 0.4 && share < 0.7);
+  const blind = hitRate(TRAITS, 0.1, sankeRounds), seeing = hitRate(null, 0.1, sankeRounds);
+  console.log({ blind, seeing });
+  assert.ok(seeing > 0.95 && blind < seeing - 0.08);
+});
+
+test('大正三色：影は体に必ず出て、頭には出ない。欠点なら細かく散る', () => {
+  for (const bp of sankeRounds.slice(0, 60).flat().filter((b) => b.variety === 'sanke')) {
+    let n = 0;
+    for (let u = 0; u < 1; u += 0.01) for (let v = -0.4; v <= 0.4; v += 0.04) {
+      if (sumiField(bp, u, v) > 0) { n++; assert.ok(u >= 0.2); }
+    }
+    assert.ok(n > 5, `影が見えない ${n}`);
+    const c = clues(bp).find((q) => q.key === 'sumi');
+    if (isChampion(bp) || bp.faults.includes('sumi')) assert.ok(c && sumiField(bp, c.u, c.v) > -0.03);
+  }
+});
+
+test('答え合わせの丸どうしは重ならない', () => {
+  for (const bp of [...rounds.slice(0, 80), ...sankeRounds.slice(0, 80)].flat()) {
+    const c = clues(bp);
+    for (let i = 0; i < c.length; i++) for (let j = i + 1; j < c.length; j++) {
+      const d = Math.hypot(c[i].u - c[j].u, (c[i].v - c[j].v) * 0.4);
+      assert.ok(d > 0.08, `${c[i].key} と ${c[j].key} が近い ${d.toFixed(2)}`);
+    }
+  }
 });

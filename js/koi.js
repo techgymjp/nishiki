@@ -2,7 +2,7 @@
 // 体の前後は x（口先 0.5、尾の付け根 -0.3、尾びれの先 -0.5）、横は z、上は y。
 import * as THREE from '../vendor/three.module.min.js';
 import { CONFIG } from './config.js';
-import { field, fryTrait, lerp } from './blueprint.js';
+import { field, sumiField, fryTrait, lerp } from './blueprint.js';
 
 const BODY = 0.8;
 const PROFILE = {
@@ -153,7 +153,7 @@ void main(){
 const fragment = /* glsl */`
 uniform sampler2D uMap;
 uniform vec3 uRedF, uRedA, uBaseF, uBaseA, uDeep;
-uniform float uEdgeF, uEdgeA, uGrow, uTime, uPond;
+uniform float uEdgeF, uEdgeA, uGrow, uTime, uPond, uShade;
 varying vec4 vInfo; varying vec3 vN; varying vec3 vW;
 const vec3 SUN = vec3(-0.36, 0.86, -0.36);
 void main(){
@@ -177,10 +177,14 @@ void main(){
   } else {
     N = dot(N, V) < 0. ? -N : N;
     float u = vInfo.x, v = vInfo.y;
-    float sd = texture2D(uMap, vec2(u, v * 0.5 + 0.5)).r;
+    vec2 map = texture2D(uMap, vec2(u, v * 0.5 + 0.5)).rg;
+    float sd = map.r;
     float w = mix(uEdgeF, uEdgeA, g);
     float r = smoothstep(-w, w, sd);
     col = mix(base, red, r);
+    // 大正三色の黒：稚魚ではうっすらした影で、育つにつれて墨になる
+    float sumi = smoothstep(-1., 1., map.g / mix(0.011, 0.004, g));
+    col = mix(col, mix(vec3(0.33, 0.40, 0.50), vec3(0.07, 0.075, 0.10), smoothstep(0.1, 0.8, g)), sumi * mix(uShade, 1., g));
     // 稚魚は体が薄く、背骨と腹の中が少し透ける
     float inner = exp(-pow((u - 0.33) / 0.13, 2.)) * smoothstep(0.42, 0.1, abs(v));
     float bone = smoothstep(0.035, 0.0, abs(v)) * smoothstep(0.2, 0.35, u);
@@ -222,11 +226,13 @@ export function prepareGeometry(light) {
 export const shared = { uTime: { value: 0 }, uDeep: { value: new THREE.Vector3(0.05, 0.28, 0.22) } };
 
 function patternTexture(bp) {
-  const W = 144, H = 72, data = new Uint16Array(W * H);
+  const W = 144, H = 72, data = new Uint16Array(W * H * 2);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    data[y * W + x] = THREE.DataUtils.toHalfFloat(field(bp, (x + 0.5) / W, ((y + 0.5) / H) * 2 - 1));
+    const u = (x + 0.5) / W, v = ((y + 0.5) / H) * 2 - 1, i = (y * W + x) * 2; // 1つ目が赤、2つ目が黒
+    data[i] = THREE.DataUtils.toHalfFloat(field(bp, u, v));
+    data[i + 1] = THREE.DataUtils.toHalfFloat(sumiField(bp, u, v));
   }
-  const t = new THREE.DataTexture(data, W, H, THREE.RedFormat, THREE.HalfFloatType);
+  const t = new THREE.DataTexture(data, W, H, THREE.RGFormat, THREE.HalfFloatType);
   t.minFilter = t.magFilter = THREE.LinearFilter;
   t.needsUpdate = true;
   return t;
@@ -246,7 +252,7 @@ export class Koi {
       uBaseF: { value: mix2(fry.base, f('red')) }, uBaseA: { value: mix2(adult.base, bp.red) },
       uEdgeF: { value: lerp(...fry.edge, f('edge')) }, uEdgeA: { value: lerp(...adult.edge, bp.edge) },
       uGrow: { value: 0 }, uPhase: { value: Math.random() * 6 }, uAmp: { value: 0.12 }, uTurn: { value: 0 },
-      uKink: { value: this.kinkFry }, uKinkAt: { value: bp.bendAt }, uPond: { value: 0 }, uFloor: { value: -1.05 },
+      uKink: { value: this.kinkFry }, uKinkAt: { value: bp.bendAt }, uPond: { value: 0 }, uShade: { value: fry.shade * (0.4 + 0.6 * CONFIG.clue) }, uFloor: { value: -1.05 },
     };
     const mat = (o, defines = {}) => new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: vertex, fragmentShader: fragment, defines, ...o });
     this.body = new THREE.Mesh(geos.body, mat({ side: THREE.DoubleSide }));
@@ -300,7 +306,7 @@ export function snapshot(renderer, koi, g, w, h, bg) {
   const u = koi.u, keep = [u.uAmp.value, u.uTurn.value, u.uPond.value, u.uGrow.value];
   const parent = koi.group.parent, time = shared.uTime.value, vis = koi.shadow.visible;
   u.uAmp.value = 0; u.uTurn.value = 0; u.uPond.value = g; shared.uTime.value = 0;
-  koi.shadow.visible = false; koi.grow = g;
+  koi.shadow.visible = false; koi.grow = g; koi.group.visible = true; // 品評会で画面の外へ帰った鯉も写す
   koi.place(0, 0, 0, -Math.PI / 2, 1);
   shotScene.add(koi.group);
   const c = hex(bg);
