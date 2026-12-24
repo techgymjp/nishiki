@@ -178,3 +178,4 @@ p,li{text-wrap:balance}
 p:lang(ja),li:lang(ja){word-break:auto-phrase}
 .mark:lang(ja){white-space:nowrap}
 @media(max-width:480px){.fish .mark:lang(ja){font-size:min(20px,4.7vw)}}
+p:lang(ko),li:lang(ko){word-break:keep-all}
