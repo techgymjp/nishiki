@@ -49,5 +49,7 @@ adb logcat -d > smoke/logcat.txt
 [ -n "$APP" ] || { echo 'アプリが落ちている'; grep -A20 'FATAL EXCEPTION' smoke/logcat.txt; exit 1; }
 adb logcat -d --pid="$APP" > smoke/app.txt
 grep -E "Capacitor/Console" smoke/app.txt | tail -20
-if grep -E "FATAL EXCEPTION|Uncaught (Type|Reference|Syntax|Range)?Error|E Capacitor/Console" smoke/app.txt; then echo 'アプリの中でエラー'; exit 1; fi
+grep -o '同意確認ができませんでした.*' smoke/app.txt
+# 次の2つは遊びに影響しないので除く：画面ができる前の余白の設定（Capacitor があとでやり直す）と、js/ads.js で受け止めている広告の失敗（理由は上に出す）
+if grep -E "FATAL EXCEPTION|Uncaught (Type|Reference|Syntax|Range)?Error|E Capacitor/Console" smoke/app.txt | grep -vE 'Error injecting safe area CSS|Msg: \[object Object\]'; then echo 'アプリの中でエラー'; exit 1; fi
 exit $fail

@@ -99,6 +99,7 @@ export const Ads = (() => {
       ready = consent.canRequestAds !== false;
       privacyRequired = consent.privacyOptionsRequirementStatus === 'REQUIRED';
     } catch (e) {
+      console.info(`同意確認ができませんでした: ${e && e.message}`);
       ready = true;
     }
     // iOS では、広告用の ID を使ってよいか(App Tracking Transparency)を利用者に確認する。
