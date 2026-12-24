@@ -9,12 +9,20 @@ adb install -r app-debug.apk || exit 1
 adb logcat -c
 adb shell am start -W -n "$P/.MainActivity"
 sleep 45; shot 1-title
-# ボタンの場所は、画面の大きさに対する割合で押す
 read -r W H < <(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' ')
-tap $((W / 2)) $((H * 60 / 100)); sleep 12; shot 2-after-tap
-adb shell input keyevent KEYCODE_BACK; sleep 2; shot 3-back
-adb shell input keyevent KEYCODE_BACK; sleep 9; shot 4-back-again
+D=$(adb shell wm density | tail -1 | grep -oE '[0-9]+')
+# 「やさしい」のボタンは、下から数えて 287dp のところ（バナー62、下の2段、むずかしい、の上）
+tap $((W / 2)) $((H - 287 * D / 160)); sleep 5; shot 2-ad
+focus() { adb shell dumpsys activity activities | grep -m1 -oE 'topResumedActivity=.*' ; }
+echo "押した直後: $(focus)"
+sleep 7; adb shell input keyevent KEYCODE_BACK; sleep 4; shot 3-play   # 広告を閉じて選別へ
+echo "広告を閉じた後: $(focus)"
+adb shell input keyevent KEYCODE_BACK; sleep 3; shot 4-pause           # 戻るボタンで一時停止
+echo "戻るボタンの後: $(focus)"
+APP=$(adb shell pidof "$P")
 adb logcat -d > smoke/logcat.txt
-grep -E "Capacitor/Console|FATAL|AndroidRuntime|Ads" smoke/logcat.txt | tail -60
-adb shell pidof "$P" > /dev/null || { echo 'アプリが落ちている'; exit 1; }
-! grep -E "FATAL EXCEPTION|Uncaught" smoke/logcat.txt
+[ -n "$APP" ] || { echo 'アプリが落ちている'; grep -A20 'FATAL EXCEPTION' smoke/logcat.txt; exit 1; }
+adb logcat -d --pid="$APP" > smoke/app.txt
+grep -E "Capacitor/Console" smoke/app.txt | tail -20
+if grep -E "FATAL EXCEPTION|Uncaught (Type|Reference|Syntax|Range)?Error|E Capacitor/Console" smoke/app.txt; then echo 'アプリの中でエラー'; exit 1; fi
+echo '起動の確認：問題なし'
