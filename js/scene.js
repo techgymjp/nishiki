@@ -45,6 +45,7 @@ export class Stage {
       uGlare: { value: new THREE.Vector2(-99, 0) },
       uRipple: { value: Array.from({ length: 4 }, () => new THREE.Vector3(0, 0, -99)) },
       uWipe: { value: 0 }, uWipeAt: { value: new THREE.Vector2(0.5, 0.2) }, uAspect: { value: 1 },
+      uShow: { value: 0 }, uShowY: { value: 0.5 },
     };
     this.ripplesAt = 0;
     this.buildFixed();
@@ -123,7 +124,7 @@ export class Stage {
     this.pondQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
       uniforms: this.u, vertexShader: quadVertex, depthTest: false, depthWrite: false,
       fragmentShader: `
-      uniform sampler2D uNoise; uniform float uTime, uWipe, uAspect; uniform vec2 uWipeAt; varying vec2 vUv;
+      uniform sampler2D uNoise; uniform float uTime, uWipe, uAspect, uShow, uShowY; uniform vec2 uWipeAt; varying vec2 vUv;
       void main(){
         vec2 p = vec2(vUv.x*uAspect, vUv.y);
         vec4 n = texture2D(uNoise, p*.42+vec2(uTime*.006,-uTime*.008));
@@ -134,6 +135,16 @@ export class Stage {
         vec3 c = mix(vec3(.012,.115,.10), vec3(.055,.36,.275), light*.75+n.r*.22);
         float a = texture2D(uNoise,p*.8+vec2(uTime*.017,uTime*.01)).g, b = texture2D(uNoise,p*.9-vec2(uTime*.013,uTime*.015)).g;
         c += vec3(.45,.75,.55)*smoothstep(.05,0.,abs(a-b))*(.05+.17*light);
+        // 品評会の会場：木の床に置いた、青い丸水槽
+        if (uShow > 0.) {
+          float d = length(p-vec2(uAspect*.5,uShowY)) - .375;
+          vec3 s = mix(vec3(.10,.45,.80), vec3(.03,.24,.58), smoothstep(-.4,0.,d)) + vec3(.5,.7,.8)*smoothstep(.05,0.,abs(a-b))*.16;
+          s = mix(s, vec3(.90,.95,.97)*(.82+.18*smoothstep(.0,.016,d)), smoothstep(-.002,.001,d));
+          float plank = fract(p.y*9.); vec3 fl = mix(vec3(.30,.19,.12),vec3(.37,.25,.16),fract(sin(floor(p.y*9.)*41.3)*97.))*(.8+.35*texture2D(uNoise,vec2(p.x*.5,p.y*6.)).b);
+          fl *= smoothstep(0.,.03,min(plank,1.-plank))*.35+.65; fl *= mix(.35,.85,smoothstep(.02,.14,d));
+          s = mix(s, fl, smoothstep(.022,.025,d));
+          c = mix(c, s, uShow);
+        }
         c += vec3(.75,.95,.88)*smoothstep(.05,0.,e)*step(uWipe,.98)*.8;
         gl_FragColor = vec4(c,1.);
       }` }));
@@ -169,6 +180,8 @@ export class Stage {
     this.okeBox = { x: -1.45, z: okeZ, hx: 3.15, hz: okeH };
     for (const [u, b] of [[this.u.uTub, this.tubBox], [this.u.uOke, this.okeBox]]) u.value.set(b.x, b.z, b.hx, b.hz);
     this.u.uAspect.value = aspect;
+    this.wide = aspect >= 1.5; // 横長なら、品評会の点数を横に置く
+    this.u.uShowY.value = this.wide ? 0.5 : 0.56;
     this.u.uWipeAt.value.set(0.5 + this.okeBox.x / W, 0.5 - okeZ / H);
     const z0 = this.tubBox.z - this.tubBox.hz, z1 = okeZ + okeH;
     this.water.scale.set(10, z1 - z0, 1); this.water.position.set(0, 0, (z0 + z1) / 2);

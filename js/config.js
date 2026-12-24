@@ -8,6 +8,14 @@ export const CONFIG = {
   champions: 3,       // 12匹の中にいる名魚の数
   nearMisses: 5,      // 欠点が1つだけの「惜しい」稚魚の数（残りは欠点が2つ）
 
+  finalSeconds: 10,   // 品評会に出す1匹を決める時間（秒）
+
+  // --- 2回目の選別（秋）。1回目に残した鯉と新しい鯉で、また fryCount 匹にする ---
+  autumnGrow: 0.42,   // 秋の育ちぐあい。0=稚魚、1=大人
+  autumnLength: 3.4,  // 秋の鯉の長さ
+  autumnSpeed: 1.15,  // 1回目に比べた泳ぐ速さ
+  springGrow: 0.74,   // 最後の1匹を選ぶときの育ちぐあい
+
   // --- 見えやすさ ---
   clue: 0.85,         // 手がかりの見えやすさ。0=全員同じに見える、1=将来の差がそのまま出る
   fryLength: 3.1,     // 稚魚の長さ（桶の幅は9.3）
@@ -43,7 +51,9 @@ export const CONFIG = {
   },
 
   // --- 育つ場面 ---
-  growSeconds: 5,
+  growSeconds: 3.8,     // 選別のあとに育つ時間（秒）
+  // 品評会の時刻表（始まってからの秒）
+  show: { grown: 4, judge: [4.6, 6.4, 8.2], total: 10, award: 11.4, seen: 13.4, end: 18.5 },
 };
 
 export const TUNABLE = {

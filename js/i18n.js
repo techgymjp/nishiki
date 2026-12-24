@@ -1,7 +1,8 @@
 // 20言語の文言。1行が1項目で、並びは KEYS と同じ。
 const KEYS = `title start how back loading goal keep decide full year champ almost got away perfect pond picks gift baby adult
 g_body g_red g_edge g_layout b_body b_red b_edge b_front b_rear b_side b_few s_body s_color s_pattern
-h_scoop h_back h_rule h_look h_red h_rest pc rate share again copied nogl`.split(/\s+/);
+h_scoop h_back h_rule h_look h_red h_rest pc rate share again copied nogl
+autumn goal2 final show yours rival win second seen h_flow`.split(/\s+/);
 
 const RAW = {
   ja: ['日本語', `錦鯉の目利き
@@ -926,8 +927,32 @@ Kivinjari hiki hakiwezi kuonyesha picha za 3D.`],
 இந்த உலாவியில் 3D படங்களைக் காட்ட முடியாது.`],
 };
 
+// 段階2（秋の選別と品評会）の文言
+const SHOW = {
+  "ja": "秋|秋の選別：もう一度{n}匹（黄色の輪は残した鯉）|品評会に出す1匹をタップ|錦鯉品評会|あなたの鯉|お隣の池の鯉|優勝|準優勝|この鯉は、あなたが見送った子でした。|初夏と秋の2回選び、最後の1匹を品評会に出します。",
+  "en": "Autumn|Autumn: choose {n} again (yellow rings are yours)|Tap one koi to enter in the show|Koi Show|Your koi|Neighbor's koi|Winner|Runner-up|You let this one go.|Choose in early summer and again in autumn, then enter one koi in the show.",
+  "es": "Otoño|Otoño: elige {n} otra vez (el aro amarillo marca las tuyas)|Toca la koi que irá al concurso|Concurso de koi|Tu koi|La koi del vecino|Primer premio|Segundo premio|A esta la dejaste ir.|Elige a principios de verano y otra vez en otoño; luego presenta una koi al concurso.",
+  "pt": "Outono|Outono: escolha {n} de novo (o anel amarelo marca as suas)|Toque na carpa que vai ao concurso|Concurso de carpas|Sua carpa|Carpa do vizinho|Primeiro lugar|Segundo lugar|Esta você deixou ir.|Escolha no início do verão e de novo no outono; depois leve uma carpa ao concurso.",
+  "de": "Herbst|Herbst: Wähle wieder {n} (gelber Ring = deine Koi)|Tippe auf den Koi für die Schau|Koi-Schau|Dein Koi|Koi des Nachbarn|Sieger|Zweiter Platz|Diesen Koi hast du ziehen lassen.|Wähle im Frühsommer und noch einmal im Herbst. Dann schickst du einen Koi zur Schau.",
+  "fr": "Automne|Automne : encore {n} (anneau jaune : les vôtres)|Touchez la carpe à présenter au concours|Concours de carpes koï|Votre carpe|Carpe du voisin|Premier prix|Deuxième prix|Vous aviez laissé partir celle-ci.|Choisissez au début de l’été, puis en automne, et présentez une carpe au concours.",
+  "it": "Autunno|Autunno: scegline ancora {n} (anello giallo: le tue)|Tocca la carpa da portare alla mostra|Mostra di carpe koi|La tua carpa|Carpa del vicino|Primo premio|Secondo premio|Questa l'avevi lasciata andare.|Scegli a inizio estate e di nuovo in autunno, poi porta una carpa alla mostra.",
+  "ko": "가을|가을 선별: 다시 {n}마리 (노란 고리는 내 잉어)|품평회에 나갈 한 마리를 탭하세요|비단잉어 품평회|내 잉어|이웃 연못의 잉어|우승|준우승|당신이 보내 준 바로 그 잉어예요.|초여름과 가을에 두 번 고른 뒤, 한 마리를 품평회에 내보내요.",
+  "zh-Hant": "秋天|秋天：再選 {n} 條（黃圈是你的錦鯉）|點選要參加品評會的一條|錦鯉品評會|你的錦鯉|鄰居的錦鯉|冠軍獎|亞軍獎|這條就是你當初放走的錦鯉。|初夏和秋天各選一次，最後派一條參加品評會。",
+  "id": "Musim gugur|Musim gugur: pilih {n} lagi (cincin kuning = milikmu)|Ketuk satu koi untuk ikut kontes|Kontes Koi|Koi kamu|Koi tetangga|Juara pertama|Juara kedua|Koi ini dulu kamu lepaskan.|Pilih di awal musim panas dan sekali lagi di musim gugur, lalu ikutkan satu koi ke kontes.",
+  "ru": "Осень|Осень: снова выберите {n} (жёлтое кольцо — ваши кои)|Коснитесь кои, который поедет на выставку|Выставка кои|Ваш кои|Кои соседа|Первое место|Второе место|Этого кои вы отпустили.|Выберите в начале лета и ещё раз осенью, а затем отправьте одного кои на выставку.",
+  "vi": "Mùa thu|Mùa thu: chọn lại {n} con (vòng vàng là cá của bạn)|Chạm vào con cá sẽ đi thi|Hội thi cá Koi|Cá của bạn|Cá của hàng xóm|Giải nhất|Giải nhì|Đây là con cá bạn đã bỏ qua.|Chọn vào đầu hè và lần nữa vào mùa thu, rồi đưa một con đi thi.",
+  "tr": "Sonbahar|Sonbahar: yine {n} balık seç (sarı halkalılar senin)|Yarışmaya katılacak koiye dokun|Koi Yarışması|Senin koin|Komşunun koisi|Birinci|İkinci|Bu koiyi sen bırakmıştın.|Yaz başında ve sonbaharda seçim yap, sonra bir koiyi yarışmaya sok.",
+  "th": "ฤดูใบไม้ร่วง|ฤดูใบไม้ร่วง: เลือกอีก {n} ตัว (วงสีเหลืองคือปลาของคุณ)|แตะปลาที่จะส่งเข้าประกวด|งานประกวดปลาคาร์ป|ปลาของคุณ|ปลาของเพื่อนบ้าน|ชนะเลิศ|รองชนะเลิศ|ตัวนี้คือปลาที่คุณปล่อยไป|เลือกช่วงต้นฤดูร้อนและอีกครั้งในฤดูใบไม้ร่วง แล้วส่งหนึ่งตัวเข้าประกวด",
+  "ar": "الخريف|الخريف: اختر {n} من جديد (الحلقة الصفراء لأسماكك)|المس السمكة التي ستشارك في المعرض|معرض أسماك الكوي|سمكتك|سمكة الجيران|المركز الأول|المركز الثاني|هذه السمكة تركتها ترحل.|اختر في بداية الصيف ثم مرة أخرى في الخريف، وبعدها شارك بسمكة واحدة في المعرض.",
+  "hi": "पतझड़|पतझड़: फिर से {n} चुनें (पीला घेरा आपकी मछली)|प्रतियोगिता के लिए एक मछली पर टैप करें|कोई मछली प्रतियोगिता|आपकी मछली|पड़ोसी की मछली|प्रथम स्थान|दूसरा स्थान|इसे आपने जाने दिया था।|गर्मी की शुरुआत में और फिर पतझड़ में चुनें, फिर एक मछली को प्रतियोगिता में भेजें।",
+  "bn": "শরৎ|শরৎ: আবার {n}টি বাছুন (হলুদ বৃত্ত আপনার মাছ)|প্রতিযোগিতার জন্য একটি মাছে ট্যাপ করুন|কই কার্প প্রতিযোগিতা|আপনার মাছ|প্রতিবেশীর মাছ|প্রথম স্থান|দ্বিতীয় স্থান|এটিকে আপনি যেতে দিয়েছিলেন।|গ্রীষ্মের শুরুতে ও শরতে দুবার বাছুন, তারপর একটি মাছ প্রতিযোগিতায় পাঠান।",
+  "ur": "خزاں|خزاں: دوبارہ {n} چنیں (پیلا حلقہ آپ کی مچھلی)|مقابلے کے لیے ایک مچھلی پر ٹیپ کریں|کوئی مچھلی کا مقابلہ|آپ کی مچھلی|پڑوسی کی مچھلی|پہلا انعام|دوسرا انعام|اسے آپ نے جانے دیا تھا۔|گرمی کے شروع میں اور پھر خزاں میں چنیں، پھر ایک مچھلی مقابلے میں بھیجیں۔",
+  "sw": "Vuli|Vuli: chagua {n} tena (pete ya njano ni wako)|Gusa samaki atakayeshindana|Shindano la Koi|Samaki wako|Samaki wa jirani|Mshindi wa kwanza|Mshindi wa pili|Huyu ulimwacha aende.|Chagua mwanzoni mwa kiangazi na tena wakati wa vuli, kisha mpeleke samaki mmoja kwenye shindano.",
+  "ta": "இலையுதிர் காலம்|இலையுதிர் காலம்: மீண்டும் {n} தேர்வு (மஞ்சள் வளையம் உங்கள் மீன்)|போட்டிக்கு அனுப்பும் மீனைத் தட்டுங்கள்|கோய் மீன் போட்டி|உங்கள் மீன்|பக்கத்து வீட்டு மீன்|முதல் பரிசு|இரண்டாம் பரிசு|இதை நீங்கள் போக விட்டீர்கள்.|கோடைத் தொடக்கத்திலும் இலையுதிர் காலத்திலும் தேர்வு செய்து, ஒரு மீனைப் போட்டிக்கு அனுப்புங்கள்.",
+};
+
 export const LANGS = Object.fromEntries(Object.entries(RAW).map(([k, [name, text]]) => {
-  const lines = text.split('\n');
+  const lines = [...text.split('\n'), ...SHOW[k].split('|')];
   return [k, { name, count: lines.length, text: Object.fromEntries(KEYS.map((key, i) => [key, lines[i]])) }];
 }));
 export { KEYS };

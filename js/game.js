@@ -1,5 +1,5 @@
 import { CONFIG, TUNABLE } from './config.js';
-import { TRAITS, makeRound, isChampion, clues, scores, total, clamp, lerp } from './blueprint.js';
+import { TRAITS, makeRound, isChampion, clues, scores, points, total, autumnTub, clamp, lerp } from './blueprint.js';
 import { Koi, prepareGeometry, snapshot, shared } from './koi.js';
 import { Stage } from './scene.js';
 import { LANGS, lang, t, pickLanguage, setLanguage } from './i18n.js';
@@ -18,16 +18,22 @@ const smooth = (x) => { const c = clamp(x, 0, 1); return c * c * (3 - 2 * c); };
 
 let stage, state = 'title', ready = false, clock = 0;
 let fish = [], kept = [], decor = [], upcoming = null;
-let timeLeft = 0, lastTick = 0, nextGlare = 0, glareFrom = -99, growAt = 0, growing = [], gift = null, lastShare = null;
+let round = 1, all = [], pool = [], missed = [], hits = 0, length = CONFIG.fryLength, speed = 1, closing = -1; // この回の進みぐあい
+let firstTub = [], everKept = [];
+let entrant = null, rival = null, showAt = 0, beat = 0;
+let timeLeft = 0, timeMax = 1, lastTick = 0, nextGlare = 0, glareFrom = -99, growAt = 0, growing = [], phase = null, gift = null, lastShare = null;
 
 function setState(s) { state = s; document.body.dataset.state = s; }
 
 // ---- 12匹の用意。模様づくりは重いので、題名や結果の画面のうちに少しずつ済ませる ----
+// 1回目の12匹と、秋に足す分（名魚が何匹要るかは選び方で変わるので、多めに用意する）
 async function prepareRound(onStep = () => {}) {
-  const round = makeRound((Math.random() * 2 ** 32) >>> 0), list = [];
-  for (const bp of round) { list.push(new Koi(bp)); onStep(list.length / round.length); await nextTask(); }
-  return list;
+  const seed = (Math.random() * 2 ** 32) >>> 0;
+  const plans = [makeRound(seed), makeRound(seed ^ 0x5bd1e995, { nearMisses: 6 })], made = [];
+  for (const bp of plans.flat()) { made.push(new Koi(bp)); onStep(made.length / 24); await nextTask(); }
+  return { first: made.slice(0, plans[0].length), pool: made.slice(plans[0].length) };
 }
+const discard = (u) => [...u.first, ...u.pool].forEach((k) => k.dispose());
 
 function spawn(k) {
   const b = stage.tubBox;
@@ -38,7 +44,7 @@ function spawn(k) {
 }
 
 function swim(k, dt) {
-  const b = stage.tubBox, s = CONFIG.swimSpeed;
+  const b = stage.tubBox, s = CONFIG.swimSpeed * speed;
   if ((k.wishAt -= dt) < 0) { k.wishAt = 0.6 + Math.random() * 1.5; k.wish = (Math.random() - 0.5) * 1.7; }
   if (Math.random() < CONFIG.dartChance * dt * s) k.dart = 1;
   k.dart = Math.max(0, k.dart - dt * 1.6);
@@ -77,35 +83,67 @@ function updateFish(dt) {
       stage.net.visible = true;
       stage.net.position.set(k.x, 1, k.z);
       if (q >= 1) { k.hop = null; stage.net.visible = false; stage.ripple(k.x, k.z); }
-      k.place(k.x, -0.3, k.z, k.h, CONFIG.fryLength * (1 + 0.25 * Math.sin(Math.PI * e)));
+      k.place(k.x, -0.3, k.z, k.h, length * (1 + 0.25 * Math.sin(Math.PI * e)));
       continue;
     }
     if (k.slot >= 0) {
       Object.assign(k, slotAt(k.slot));
       k.u.uPhase.value += dt * 4; k.u.uAmp.value = 0.08; k.u.uTurn.value *= 0.9;
     } else swim(k, dt);
-    k.place(k.x, k.y, k.z, k.h, CONFIG.fryLength);
+    k.place(k.x, k.y, k.z, k.h, length);
   }
 }
 
 // ---- 選ぶ ----
-function startRound() {
+function startGame() {
   if (!ready || !upcoming) return;
   sound.unlock();
   clearFish();
-  fish = upcoming; upcoming = null; kept = []; gift = null;
-  for (const k of fish) { spawn(k); k.grow = 0; k.u.uPond.value = 0; k.shadow.visible = stage.quality > 0.7; stage.tub.add(k.group); }
+  ({ first: fish, pool } = upcoming); upcoming = null;
+  all = [...fish, ...pool]; firstTub = fish; everKept = []; missed = []; hits = 0; gift = null; entrant = rival = null;
   for (const d of decor) d.group.visible = false;
-  stage.u.uWipe.value = 0; stage.bubbleU.uOn.value = 0;
-  timeLeft = CONFIG.seconds; lastTick = Math.ceil(timeLeft);
-  nextGlare = clock + 1.6; stage.u.uGlare.value.set(-99, 0);
+  stage.u.uShow.value = 0; $('stamps').replaceChildren(); $('seen').classList.remove('on');
+  round = 1; length = CONFIG.fryLength; speed = 1;
+  fillTub(0);
+  stage.u.uWipe.value = 0;
   $('goal').textContent = t('goal', { n: CONFIG.champions });
-  $('stamps').replaceChildren();
+  beginPick();
+}
+function startAutumn() {
+  const own = kept, plan = autumnTub(own.map((k) => k.bp), pool.map((k) => k.bp));
+  fish = plan.map((bp) => all.find((k) => k.bp === bp));
+  round = 2; length = CONFIG.autumnLength; speed = CONFIG.autumnSpeed;
+  fillTub(CONFIG.autumnGrow);
+  for (const k of own) k.mine = true;
+  closing = clock; // 池から桶へ、画面を閉じるように戻る
+  $('goal').textContent = t('goal2', { n: CONFIG.champions });
+  beginPick();
+}
+function fillTub(g) {
+  for (const k of fish) { spawn(k); k.grow = g; k.u.uPond.value = 0; k.shadow.visible = stage.quality > 0.7; stage.tub.add(k.group); }
+}
+function beginPick() {
+  kept = [];
+  stage.bubbleU.uOn.value = 0;
+  setTimer(CONFIG.seconds);
+  nextGlare = clock + 1.6; stage.u.uGlare.value.set(-99, 0);
   layoutUi(); updateKeep();
   setState('play');
   sound.play('shishi', 1, 0.7);
 }
-function clearFish() { for (const k of fish) k.dispose(); fish = []; growing = []; }
+function clearFish() { for (const k of all) k.dispose(); all = []; fish = []; pool = []; growing = []; }
+
+function setTimer(sec) { timeLeft = timeMax = sec; lastTick = Math.ceil(sec) + 1; }
+function countDown(dt) {
+  timeLeft -= dt;
+  const n = Math.max(0, Math.ceil(timeLeft));
+  if (n !== lastTick) {
+    if (n > 0 && n < timeMax) sound.play('tick', n <= 3 ? 1.5 : 1, n <= 3 ? 0.6 : 0.3);
+    lastTick = n; $('time').textContent = n; document.body.classList.toggle('hurry', n <= 3);
+  }
+  $('bar').style.transform = `scaleX(${Math.max(0, timeLeft / timeMax)})`;
+  return timeLeft <= 0;
+}
 
 function layoutUi() {
   const o = stage.okeBox, c = stage.toScreen(o.x, o.z - o.hz - 0.36), right = stage.toScreen(o.x + o.hx + 0.35, o.z);
@@ -131,7 +169,7 @@ function tap(px, py) {
     let best = null, bd = reach;
     for (const k of list) {
       const dx = p.x - k.x, dz = p.z - k.z, c = Math.cos(k.h), s = Math.sin(k.h);
-      const along = clamp(dx * c + dz * s, -0.35 * CONFIG.fryLength, 0.45 * CONFIG.fryLength);
+      const along = clamp(dx * c + dz * s, -0.35 * length, 0.45 * length);
       const d = Math.hypot(dx - along * c, dz - along * s);
       if (d < bd) { bd = d; best = k; }
     }
@@ -159,72 +197,167 @@ function tap(px, py) {
 }
 
 function updatePlay(dt) {
-  timeLeft -= dt;
-  const n = Math.max(0, Math.ceil(timeLeft));
-  if (n !== lastTick) {
-    lastTick = n;
-    if (n > 0) sound.play('tick', n <= 3 ? 1.5 : 1, n <= 3 ? 0.6 : 0.3);
+  if (closing >= 0) {
+    const q = (clock - closing) / 0.7;
+    stage.u.uWipe.value = Math.max(0, 1 - smooth(q));
+    if (q < 1) return; // 閉じ終わるまで時計は進めない
+    closing = -1;
   }
-  if ($('time').textContent !== String(n)) { $('time').textContent = n; document.body.classList.toggle('hurry', n <= 3); }
-  $('bar').style.transform = `scaleX(${Math.max(0, timeLeft / CONFIG.seconds)})`;
+  const over = countDown(dt);
   // ときどき水面が光って、一部が見えにくくなる
   if (clock > nextGlare) { glareFrom = clock; nextGlare = clock + CONFIG.glareEvery * (0.8 + 0.4 * Math.random()); }
   const g = (clock - glareFrom) / CONFIG.glareSeconds, b = stage.tubBox;
   stage.u.uGlare.value.set(lerp(b.z - b.hz - 2, b.z + b.hz + 2, g), g < 1 ? CONFIG.glareStrength * Math.sin(Math.PI * clamp(g, 0, 1)) : 0);
-  if (timeLeft <= 0) decide();
+  if (over) decide();
 }
 
 // ---- 育つ ----
 function decide() {
-  if (state !== 'play') return;
+  if (state !== 'play' || closing >= 0) return;
   if (!kept.length) { // 1匹もすくえなかったときは、お隣から1匹もらう
     gift = fish.find((k) => !isChampion(k.bp));
     gift.slot = 1; Object.assign(gift, slotAt(1)); kept = [gift];
   }
-  for (const k of fish) k.hop = null;
+  for (const k of fish) { k.hop = null; k.mine = false; }
   stage.net.visible = false; stage.u.uGlare.value.y = 0;
-  growAt = clock;
-  // 名魚は最後に判を押す
-  const order = [...kept].sort((a, b) => total(a.bp) - total(b.bp));
+  hits += kept.filter((k) => k !== gift && isChampion(k.bp)).length;
+  missed.push(...fish.filter((k) => isChampion(k.bp) && !kept.includes(k)));
+  if (round === 1) {
+    everKept = [...kept];
+    grow(0, CONFIG.autumnGrow, t('autumn'), startAutumn);
+  } else {
+    everKept.push(...kept.filter((k) => !everKept.includes(k)));
+    grow(CONFIG.autumnGrow, CONFIG.springGrow, t('year', { n: 2 }), kept.length > 1 ? startFinal : () => startShow(kept[0]));
+  }
+}
+
+function grow(from, to, label, done) {
+  growAt = clock; phase = { from, to, label, done, len0: length };
   growing = [...kept].sort((a, b) => a.slot - b.slot).map((k, i) => {
     k.shadow.visible = false;
     stage.pond.add(k.group);
-    return { k, col: i, from: { x: k.x, z: k.z, h: k.h }, rank: order.indexOf(k), stamped: false };
+    return { k, col: i, from: { x: k.x, z: k.z, h: k.h } };
   });
   $('age').textContent = '';
   setState('grow');
-  sound.play('grow', 4.6 / CONFIG.growSeconds, 0.9);
+  sound.play('grow', 4.6 / (CONFIG.growSeconds + 0.6), 0.9);
 }
 
-function updateGrow(dt) {
-  const T = CONFIG.growSeconds, q = (clock - growAt) / T, n = growing.length;
-  stage.u.uWipe.value = Math.min(1, smooth(q / 0.24) + 0.001);
-  // 3年ぶんを、ぐん・ぐん・ぐんと3回に分けて育てる
-  const p = clamp((q - 0.16) / 0.84, 0, 1) * 3, year = Math.min(2, Math.floor(p));
-  const g = Math.min(1, (year + smooth((p - year) / 0.8)) / 3);
-  const burst = p > 0 && p < 3 ? Math.sin(Math.PI * clamp((p - year) / 0.8, 0, 1)) : 0;
-  if (q > 0.16) $('age').textContent = t('year', { n: year + 1 });
-  stage.bubbleU.uOn.value = 0.25 + 0.75 * burst;
-  const len = Math.min(stage.H * 0.5, 9.3), gap = Math.min(3.25, (stage.W - 0.2) / 3);
-  for (const o of growing) {
-    const { k, from } = o, e = smooth(q / 0.22);
-    const x = lerp(from.x, (o.col - (n - 1) / 2) * gap, e) + Math.sin(clock * 0.9 + o.col * 2) * 0.07 * e;
-    const z = lerp(from.z, -0.3, e) + Math.sin(clock * 0.7 + o.col) * 0.12 * e;
-    const h = from.h + (Math.PI / 2) * e + Math.sin(clock * 0.8 + o.col * 1.7) * 0.035 * e;
-    k.grow = g; k.u.uPond.value = smooth(q / 0.2);
+// 育つ途中の長さ。大人で画面の半分ほどになる
+const lengthAt = (g) => lerp(CONFIG.fryLength, Math.min(stage.H * 0.5, 9.3), g);
+
+// 池の中に、頭を上にして並べる
+function lineUp(dt, e, g, len, burst) {
+  const n = growing.length, gap = columnGap();
+  for (const { k, col, from } of growing) {
+    k.x = lerp(from.x, (col - (n - 1) / 2) * gap, e) + Math.sin(clock * 0.9 + col * 2) * 0.07 * e;
+    k.z = lerp(from.z, -0.3, e) + Math.sin(clock * 0.7 + col) * 0.12 * e;
+    k.h = from.h + Math.atan2(Math.sin(-Math.PI / 2 - from.h), Math.cos(-Math.PI / 2 - from.h)) * e + Math.sin(clock * 0.8 + col * 1.7) * 0.035 * e;
+    k.grow = g; k.u.uPond.value = Math.max(k.u.uPond.value, e);
     k.u.uPhase.value += dt * (3.4 + 7 * burst); k.u.uAmp.value = lerp(0.1, 0.07, g) + 0.06 * burst; k.u.uTurn.value *= 0.9;
-    k.place(x, -0.3, z, h, lerp(CONFIG.fryLength, len, g) * (1 + 0.05 * burst));
-    const at = T + 0.25 + o.rank * 0.6;
-    if (!o.stamped && clock - growAt > at) {
-      o.stamped = true;
-      const s = document.createElement('span'), good = isChampion(k.bp), c = stage.toScreen((o.col - (n - 1) / 2) * gap, -0.3 + len * 0.5 + 1);
-      s.className = good ? 'yes' : 'no'; s.textContent = t(good ? 'champ' : 'almost');
-      s.style.cssText = `left:${c.x}px;top:${c.y}px`;
-      $('stamps').append(s);
-      sound.play(good ? 'win' : 'almost');
-    }
+    k.place(k.x, -0.3, k.z, k.h, len * (1 + 0.05 * burst));
   }
-  if (clock - growAt > T + 1.7 + n * 0.6) showResult();
+}
+const columnGap = () => Math.min(3.25, (stage.W - 0.2) / 3);
+
+function updateGrow(dt) {
+  const q = (clock - growAt) / CONFIG.growSeconds, p = clamp((q - 0.22) / 0.78, 0, 1), { from, to, label, done, len0 } = phase;
+  stage.u.uWipe.value = Math.min(1, smooth(q / 0.3) + 0.001);
+  const g = lerp(from, to, smooth(p)), burst = Math.sin(Math.PI * p);
+  if (q > 0.22) $('age').textContent = label;
+  stage.bubbleU.uOn.value = 0.25 + 0.75 * burst;
+  lineUp(dt, smooth(q / 0.28), g, lerp(len0, lengthAt(to), smooth(p)), burst);
+  if (clock - growAt > CONFIG.growSeconds + 0.5) { length = lengthAt(to); done(); }
+}
+
+// ---- 最後の1匹 ----
+function startFinal() {
+  $('goal').textContent = t('final');
+  setTimer(CONFIG.finalSeconds);
+  setState('final');
+  sound.play('shishi', 1, 0.7);
+}
+function updateFinal(dt) {
+  lineUp(dt, 1, CONFIG.springGrow, length, 0);
+  if (countDown(dt)) startShow(growing[Math.floor(growing.length / 2)].k); // 時間切れなら、真ん中の1匹が出る
+}
+function tapFinal(px, py) {
+  const p = stage.toWorld(px, py), near = growing.map((o) => o.k).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
+  if (Math.abs(near.x - p.x) < columnGap() / 2 && Math.abs(near.z - p.z) < length * 0.6) startShow(near);
+}
+
+// ---- 品評会 ----
+function startShow(k) {
+  entrant = k;
+  // お隣は、あなたが見送った中で一番の鯉を出してくる
+  rival = all.filter((o) => !everKept.includes(o) && fishSeen(o) || missed.includes(o)).filter((o) => o !== k).sort((a, b) => points(b.bp) - points(a.bp))[0];
+  const shot = snapshot(stage.renderer, rival, 0, 150, 250, '#cfe3e3');
+  $('seen').firstElementChild.replaceChildren(shot.canvas);
+  rival.shadow.visible = false; rival.u.uPond.value = 1; rival.grow = CONFIG.springGrow;
+  stage.pond.add(rival.group);
+  for (const o of growing) { o.k.x0 = o.k.x; o.k.z0 = o.k.z; }
+  buildBoard();
+  $('stamps').replaceChildren(); $('seen').classList.remove('on');
+  showAt = clock; beat = 0;
+  layoutShow();
+  setState('show');
+  sound.play('grow', 1.1, 0.7);
+}
+const fishSeen = (o) => fish.includes(o) || firstTub.includes(o);
+
+function buildBoard() {
+  const a = scores(entrant.bp), b = scores(rival.bp);
+  $('board').replaceChildren(...Object.keys(a).map((key) => {
+    const row = el('div', 'row');
+    for (const [v, w] of [[a[key], b[key]], [b[key], a[key]]]) {
+      const c = el('span', v >= w ? 'up' : ''), i = el('i'); i.style.setProperty('--v', `${v}%`); c.append(el('b', '', String(v)), i); row.append(c);
+    }
+    row.insertBefore(el('em', '', t(key)), row.lastChild);
+    return row;
+  }), (() => { const r = el('div', 'row sum'); r.append(el('b', '', String(points(entrant.bp))), el('em', '', '—'), el('b', '', String(points(rival.bp)))); return r; })());
+}
+const showZ = () => (0.5 - stage.u.uShowY.value) * stage.H;
+const showLength = () => Math.min(stage.H * 0.4, 9.3);
+const showGap = () => Math.min(3.9, stage.W * 0.42);
+function layoutShow() {
+  const top = showZ() - showLength() / 2 - 0.35;
+  for (const [id, side] of [['nameA', -1], ['nameB', 1]]) {
+    const c = stage.toScreen(side * showGap() / 2, top);
+    $(id).style.cssText = `left:${c.x}px;top:${c.y}px;max-width:${showGap() * stage.px - 6}px`;
+  }
+  // 自分の鯉の側に重ね、右にいるお隣の鯉（大人の姿）と見比べられるようにする
+  const c = stage.toScreen(-showGap() / 2, showZ() - 0.1);
+  $('seen').style.cssText = `left:${c.x}px;top:${c.y}px`;
+}
+const won = () => points(entrant.bp) >= points(rival.bp);
+
+function updateShow(dt) {
+  const s = clock - showAt, S = CONFIG.show, e = smooth(s / 1.6), g = lerp(CONFIG.springGrow, 1, smooth((s - 0.8) / (S.grown - 0.8)));
+  stage.u.uShow.value = smooth((s - 0.2) / 1.2);
+  stage.bubbleU.uOn.value = 0.25 * (1 - e);
+  const len = lerp(length, showLength(), e), z = showZ();
+  for (const { k } of growing) {
+    if (k === entrant) continue; // 残りの2匹は、自分の池へ帰る
+    k.z = k.z0 + stage.H * smooth(s / 1.1); k.u.uPhase.value += dt * 9; k.place(k.x, -0.3, k.z, k.h + Math.PI * smooth(s / 0.5), length);
+    k.group.visible = s < 1.1;
+  }
+  [[entrant, -1, entrant.x0, entrant.z0], [rival, 1, stage.W * 0.5 + 6, z]].forEach(([k, side, x0, z0], i) => {
+    k.grow = g; k.u.uPhase.value += dt * 3.2; k.u.uAmp.value = 0.065; k.u.uTurn.value = 0;
+    k.place(lerp(x0, side * showGap() / 2, e) + Math.sin(clock * 0.8 + i * 2) * 0.05, -0.3, lerp(z0, z, e) + Math.sin(clock * 0.7 + i) * 0.1, -Math.PI / 2 + Math.sin(clock * 0.75 + i * 1.7) * 0.035, len);
+  });
+  const beats = [...S.judge, S.total, S.award, S.seen];
+  while (beat < beats.length && s >= beats[beat]) {
+    if (beat < 4) { $('board').children[beat].classList.add('on'); sound.play('shishi', 1 + beat * 0.06, 0.6); }
+    else if (beat === 4) {
+      [[entrant, -1, won()], [rival, 1, !won()]].forEach(([, side, first]) => {
+        const c = stage.toScreen(side * showGap() / 2, showZ() + showLength() * 0.5 + 0.5), f = el('span', first ? 'yes' : 'no', t(first ? 'win' : 'second'));
+        f.style.cssText = `left:${c.x}px;top:${c.y}px;max-width:${showGap() * stage.px - 6}px`; $('stamps').append(f);
+      });
+      sound.play(won() ? 'win' : 'almost', 1, 0.7);
+    } else { $('seen').classList.add('on'); sound.play('drop'); }
+    beat++;
+  }
+  if (s > S.end) showResult();
 }
 
 // ---- 答え合わせ ----
@@ -251,7 +384,7 @@ function clueList(marks) {
   marks.forEach((m, i) => { const li = el('li', '', ''); li.append(el('b', '', String(i + 1)), t(m.text)); ol.append(li); });
   return ol;
 }
-function points(bp) {
+function pointBars(bp) {
   const d = el('div', 'pts');
   for (const [k, v] of Object.entries(scores(bp))) {
     const c = el('div'), s = el('span'), i = el('i');
@@ -265,35 +398,42 @@ let resultRun = 0;
 async function showResult() {
   setState('busy');
   const run = ++resultRun;
-  const champs = fish.filter((k) => isChampion(k.bp));
-  const hits = kept.filter((k) => isChampion(k.bp)).length;
-  const missed = champs.filter((k) => !kept.includes(k)).sort((a, b) => total(b.bp) - total(a.bp));
-  $('head').textContent = missed.length ? t('away', { n: missed.length }) : t('perfect');
-  $('got').textContent = t('got', { a: hits, b: champs.length });
+  const goal = CONFIG.champions * 2; // 2回の選別で見抜けたはずの数
+  missed.sort((a, b) => (b === rival) - (a === rival) || total(b.bp) - total(a.bp));
+  $('head').textContent = `${t('show')} ${t(won() ? 'win' : 'second')}`;
+  $('got').replaceChildren(missed.length ? t('away', { n: missed.length }) : t('perfect'), el('br'), t('got', { a: hits, b: goal }));
   $('missed').replaceChildren(); $('picks').replaceChildren();
-  const shots = [];
+  const shots = [], others = [];
   if (missed.length) $('missed').append(Object.assign(el('p', '', t('pond')), { style: 'margin-bottom:12px' }));
-  for (const k of missed) {
+  const smallCard = (k, note, good) => {
+    const marks = clues(k.bp), p = pair(k, marks, 180, 340), d = el('div', 'fish small'), tx = el('div', 'txt');
+    tx.append(el('p', `mark ${good ? 'yes' : ''}`, note), clueList(marks), pointBars(k.bp));
+    d.append(p.box, tx);
+    return { d, shots: p.shots };
+  };
+  // 大きく見せるのは、逃がした中の一番の1匹。残りは小さく並べる
+  for (const k of missed.slice(1)) others.push(smallCard(k, t('champ'), true));
+  for (const k of missed.slice(0, 1)) {
     const marks = clues(k.bp), p = pair(k, marks, 300, 460), d = el('div', 'fish');
-    d.append(p.box, clueList(marks), points(k.bp));
+    d.append(p.box, clueList(marks), pointBars(k.bp));
     $('missed').append(d); shots.push(p.shots);
     await nextTask();
   }
-  for (const k of kept) {
-    const marks = clues(k.bp), p = pair(k, marks, 180, 340), d = el('div', 'fish small'), tx = el('div', 'txt'), good = isChampion(k.bp);
-    tx.append(el('p', `mark ${good ? 'yes' : ''}`, k === gift ? t('gift') : t(good ? 'champ' : 'almost')), clueList(marks), points(k.bp));
-    d.append(p.box, tx); $('picks').append(d);
-    if (!missed.length) shots.push(p.shots);
+  for (const o of others) { $('missed').append(o.d); if (shots.length < 3) shots.push(o.shots); }
+  for (const k of [entrant, ...everKept.filter((q) => q !== entrant && !missed.includes(q))]) {
+    const good = isChampion(k.bp), c = smallCard(k, k === gift ? t('gift') : t(good ? 'champ' : 'almost'), good);
+    $('picks').append(c.d);
+    if (!missed.length && shots.length < 3) shots.push(c.shots);
     await nextTask();
   }
   // うまくなっているかを、的中率の変化で見せる
   const log = store.get('history', []);
-  log.push(hits / champs.length);
+  log.push(hits / goal);
   if (log.length > 200) log.splice(5, 1);
   store.set('history', log);
   const avg = (l) => Math.round((l.reduce((a, b) => a + b, 0) / l.length) * 100);
   $('rate').textContent = log.length >= 10 ? t('rate', { a: avg(log.slice(0, 5)), b: avg(log.slice(-5)) }) : '';
-  lastShare = { shots, hits, all: champs.length, missed: missed.length, file: null };
+  lastShare = { shots, hits, all: goal, missed: missed.length, won: won(), file: null };
   if (run !== resultRun) return;
   document.querySelector('.result').scrollTop = 0;
   setState('result');
@@ -328,7 +468,7 @@ async function shareImage({ shots, all, missed, hits }) {
 }
 async function share() {
   const s = lastShare, url = location.origin + location.pathname;
-  const text = [s.missed ? t('away', { n: s.missed }) : t('perfect'), t('got', { a: s.hits, b: s.all }), t('title')].join('\n');
+  const text = [`${t('show')} ${t(s.won ? 'win' : 'second')}`, s.missed ? t('away', { n: s.missed }) : t('perfect'), t('got', { a: s.hits, b: s.all }), t('title')].join('\n');
   try {
     if (navigator.share) {
       const withFile = { text: `${text}\n${url}`, files: [s.file] };
@@ -366,6 +506,8 @@ function frame(now) {
   if (state === 'title') updateDecor(dt);
   if (state === 'play') { updateFish(dt); updatePlay(Math.min(0.25, raw)); }
   if (state === 'grow') updateGrow(dt);
+  if (state === 'final') updateFinal(Math.min(0.25, raw));
+  if (state === 'show') updateShow(dt);
   stage.render();
   // もたつく端末では、解像度と影を落とす
   if (raw < 0.2) { frames++; spent += raw; }
@@ -398,7 +540,7 @@ function buildTune() {
     Object.assign(i, { id: `tune-${k}`, type: 'range', min: o.min, max: o.max, step: o.step, value: CONFIG[k] });
     i.oninput = () => { CONFIG[k] = +i.value; v.textContent = i.value; store.set('tune', Object.fromEntries(Object.keys(TUNABLE).map((q) => [q, CONFIG[q]]))); };
     // 見えやすさは稚魚を作るときに効くので、次の12匹を作り直す
-    i.onchange = async () => { const old = upcoming; if (k !== 'clue' || !old) return; upcoming = null; upcoming = await prepareRound(); old.forEach((q) => q.dispose()); };
+    i.onchange = async () => { const old = upcoming; if (k !== 'clue' || !old) return; upcoming = null; upcoming = await prepareRound(); discard(old); };
     s.append(v); l.append(s, i); box.append(l);
   }
   const b = el('button', '', '調整と的中率の記録を消す');
@@ -426,36 +568,40 @@ async function boot() {
   await sound.prepareSounds(step(0, 0.6));
   upcoming = await prepareRound(step(0.6, 0.95));
   // 影と桶のシェーダーも先に用意し、始まった瞬間に引っかからないようにする
-  for (const k of upcoming) stage.tub.add(k.group);
+  for (const k of upcoming.first) stage.tub.add(k.group);
   stage.net.visible = true;
   stage.renderer.compile(stage.tub, stage.camera);
   stage.net.visible = false;
-  for (const k of upcoming) k.group.removeFromParent();
+  for (const k of upcoming.first) k.group.removeFromParent();
   $('load').style.width = '0'; ready = true; $('start').disabled = false; startLabel();
 }
 
-$('start').onclick = startRound;
+$('start').onclick = startGame;
 $('again').onclick = async () => {
   $('again').disabled = true;
   while (!upcoming) await new Promise((r) => setTimeout(r, 30));
   $('again').disabled = false;
-  startRound();
+  startGame();
 };
 $('share').onclick = share;
 $('decide').onclick = decide;
 $('how').onclick = () => { if (!stage) return; renderHow(); document.querySelector('.howto').scrollTop = 0; setState('howto'); };
 $('back').onclick = () => setState('title');
-$('view').addEventListener('pointerdown', (e) => { if (state === 'play') tap(e.clientX, e.clientY); });
+$('view').addEventListener('pointerdown', (e) => { 
+  if (state === 'play' && closing < 0) tap(e.clientX, e.clientY);
+  else if (state === 'final') tapFinal(e.clientX, e.clientY);
+  else if (state === 'show' && beat >= 6) showResult(); // 最後まで見たら、タップで先へ
+});
 addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || e.repeat || e.target.closest('button,select,input')) return;
-  if (state === 'title') startRound(); else if (state === 'play' && kept.length) decide(); else if (state === 'result') $('again').click();
+  if (state === 'title') startGame(); else if (state === 'play' && kept.length) decide(); else if (state === 'show' && beat >= 6) showResult(); else if (state === 'result') $('again').click();
 });
 let resizing;
 addEventListener('resize', () => {
   clearTimeout(resizing);
-  resizing = setTimeout(() => { if (!stage) return; stage.resize(); layoutUi(); }, 120);
+  resizing = setTimeout(() => { if (!stage) return; stage.resize(); layoutUi(); if (state === 'show') layoutShow(); }, 120);
 });
 document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
 if (tuning) buildTune();
-window.koiGame = { get fish() { return fish; }, get state() { return state; }, get stage() { return stage; }, isChampion, tap }; // 自動テスト用
+window.koiGame = { get fish() { return fish; }, get state() { return state; }, get stage() { return stage; }, get growing() { return growing.map((o) => o.k); }, get rival() { return rival; }, get missed() { return missed; }, points, isChampion, tap }; // 自動テスト用
 boot();

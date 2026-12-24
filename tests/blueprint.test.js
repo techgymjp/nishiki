@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../js/config.js';
-import { makeRound, makeRng, isChampion, fryTrait, field, clues, TRAITS } from '../js/blueprint.js';
+import { makeRound, makeRng, isChampion, fryTrait, field, clues, points, autumnTub, TRAITS } from '../js/blueprint.js';
 
 const rounds = Array.from({ length: 400 }, (_, i) => makeRound(i * 7919 + 1));
 
@@ -71,4 +71,22 @@ test('答え合わせの丸は必ずあり、赤と境目の丸は模様の上�
       if (p.key === 'edge') assert.ok(Math.abs(field(bp, p.u, p.v)) < 0.03);
     }
   }
+});
+
+test('秋の桶は、何を残していても12匹・名魚3匹になる', () => {
+  rounds.slice(0, 100).forEach((r, i) => {
+    const pool = makeRound(i + 5000, { nearMisses: 6 }), c = r.filter(isChampion), x = r.filter((b) => !isChampion(b));
+    for (const own of [[c[0]], [x[0]], [...c], [c[0], x[0]], [c[0], c[1], x[0]], x.slice(0, 3)]) {
+      const tub = autumnTub(own, pool);
+      assert.equal(tub.length, CONFIG.fryCount);
+      assert.equal(new Set(tub).size, CONFIG.fryCount);
+      assert.equal(tub.filter(isChampion).length, CONFIG.champions);
+    }
+  });
+});
+
+test('品評会で、欠点のある鯉が名魚に勝つことはない', () => {
+  const all = rounds.flat();
+  const worst = Math.min(...all.filter(isChampion).map(points)), best = Math.max(...all.filter((b) => !isChampion(b)).map(points));
+  assert.ok(worst > best, `${worst} > ${best}`);
 });

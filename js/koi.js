@@ -257,6 +257,13 @@ export class Koi {
     this.group.add(this.shadow, this.body, this.fins);
     for (const m of this.group.children) m.frustumCulled = false;
   }
+  // 1回目に残した鯉の目印
+  set mine(on) {
+    if (!on) { this.halo?.removeFromParent(); this.halo?.geometry.dispose(); this.halo?.material.dispose(); this.halo = null; return; }
+    this.halo = new THREE.Mesh(new THREE.RingGeometry(0.27, 0.305, 40), new THREE.MeshBasicMaterial({ color: 0xffc22e, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    this.halo.rotation.x = Math.PI / 2; this.halo.position.set(0.1, -0.05, 0); this.halo.renderOrder = 1;
+    this.group.add(this.halo);
+  }
   set grow(g) {
     this.u.uGrow.value = g;
     this.u.uKink.value = lerp(this.kinkFry, this.kinkAdult, g);
@@ -276,6 +283,7 @@ export class Koi {
     return { x, z: k + lerp(wf, wa, g) * Math.sin(Math.PI * v) };
   }
   dispose() {
+    this.mine = false;
     this.group.removeFromParent();
     this.map.dispose();
     for (const m of this.group.children) m.material.dispose();

@@ -70,14 +70,25 @@ function makeBlueprint(rng, faults) {
 
 export const isChampion = (bp) => TRAITS.every((k) => bp[k] >= CONFIG.championFloor);
 
+// 模様は悪いほうに引っぱられる。欠点のある鯉が名魚を上回らないようにするため
+const pattern = (bp) => 0.7 * Math.min(bp.edge, bp.layout) + 0.3 * Math.max(bp.edge, bp.layout);
+
 // 品評会の3つの基準
 export function scores(bp) {
   const pt = (x) => Math.round(40 + 60 * x);
-  return { s_body: pt(bp.body), s_color: pt(bp.red), s_pattern: pt((bp.edge + bp.layout) / 2) };
+  return { s_body: pt(bp.body), s_color: pt(bp.red), s_pattern: pt(pattern(bp)) };
 }
-export const total = (bp) => bp.body + bp.red + (bp.edge + bp.layout) / 2;
+export const points = (bp) => Object.values(scores(bp)).reduce((a, b) => a + b, 0);
+export const total = (bp) => bp.body + bp.red + pattern(bp);
 
-export function makeRound(seed) {
+// 2回目の桶。残した中の名魚と合わせて、いつも champions 匹になるよう新しい鯉を足す
+export function autumnTub(own, pool) {
+  const champs = pool.filter(isChampion), rest = pool.filter((b) => !isChampion(b));
+  const add = CONFIG.champions - own.filter(isChampion).length;
+  return [...own, ...champs.slice(0, add), ...rest.slice(0, CONFIG.fryCount - own.length - add)];
+}
+
+export function makeRound(seed, { count = CONFIG.fryCount, champions = CONFIG.champions, nearMisses = CONFIG.nearMisses } = {}) {
   const rng = makeRng(seed);
   // 欠点が特定の1種類に偏ると、1か所だけ見れば当たってしまう。順に配って散らす。
   const deck = [];
@@ -86,9 +97,9 @@ export function makeRound(seed) {
     return deck.pop();
   };
   const plans = [];
-  for (let i = 0; i < CONFIG.fryCount; i++) {
-    if (i < CONFIG.champions) plans.push([]);
-    else if (i < CONFIG.champions + CONFIG.nearMisses) plans.push([draw()]);
+  for (let i = 0; i < count; i++) {
+    if (i < champions) plans.push([]);
+    else if (i < champions + nearMisses) plans.push([draw()]);
     else {
       const a = draw();
       let b = draw();
@@ -121,6 +132,7 @@ export const V_SCALE = 0.4; // vの1が、uでいうといくつの長さか
 
 // 模様の境目までの距離（正なら赤の内側）。稚魚と大人は同じ場を読み、境目のぼかし方だけが違う。
 export function field(bp, u, v) {
+  if (Math.abs(v) > 0.8) return (0.72 - Math.abs(v)) * V_SCALE; // 腹は必ず白
   const s = bp.seed & 0xffff;
   const wu = u + noise(u * 9, v * 4, s) * 0.075 + noise(u * 24, v * 10, s + 7) * 0.022;
   const wv = v + noise(u * 8, v * 4, s + 3) * 0.17 + noise(u * 22, v * 10, s + 9) * 0.05;
