@@ -4,6 +4,7 @@ import { Koi, prepareGeometry, snapshot, shared } from './koi.js';
 import { Stage } from './scene.js';
 import { LANGS, lang, t, pickLanguage, setLanguage } from './i18n.js';
 import * as sound from './sound.js';
+import { music, sweep, pace as tempo } from './music.js';
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -31,7 +32,7 @@ function setState(s) { state = s; document.body.dataset.state = s; }
 async function prepareRound(onStep = () => {}, no = pondNo) {
   const seed = (Math.random() * 2 ** 32) >>> 0;
   const sanke = no === 2, plans = [makeRound(seed, { sanke }), makeRound(seed ^ 0x5bd1e995, { nearMisses: 6, sanke })], made = [];
-  for (const bp of plans.flat()) { made.push(new Koi(bp)); onStep(made.length / 24); await nextTask(); }
+  for (const bp of plans.flat()) { made.push(new Koi(bp)); onStep(made.length / 24); await sound.breathe(); }
   return { no, first: made.slice(0, plans[0].length), pool: made.slice(plans[0].length) };
 }
 const discard = (u) => [...u.first, ...u.pool].forEach((k) => k.dispose());
@@ -121,7 +122,7 @@ function startAutumn() {
   beginPick();
 }
 function fillTub(g) {
-  for (const k of fish) { spawn(k); k.grow = g; k.u.uPond.value = 0; k.shadow.visible = stage.quality > 0.7; stage.tub.add(k.group); }
+  for (const k of fish) { spawn(k); k.grow = g; k.u.uPond.value = 0; k.shadow.visible = stage.shadows; k.u.uFloor.value = -1.05; stage.tub.add(k.group); }
 }
 function beginPick() {
   kept = [];
@@ -130,6 +131,8 @@ function beginPick() {
   nextGlare = clock + 1.6; stage.u.uGlare.value.set(-99, 0);
   layoutUi(); updateKeep();
   setState('play');
+  sound.scene(round === 1 ? 'summer' : 'autumn', false);
+  music(round === 1 ? 'summer' : 'autumn');
   sound.play('shishi', 1, 0.7);
 }
 function clearFish() { for (const k of all) k.dispose(); all = []; fish = []; pool = []; growing = []; }
@@ -139,10 +142,12 @@ function countDown(dt) {
   timeLeft -= dt;
   const n = Math.max(0, Math.ceil(timeLeft));
   if (n !== lastTick) {
-    if (n > 0 && n < timeMax) sound.play('tick', n <= 3 ? 1.5 : 1, n <= 3 ? 0.6 : 0.3);
     lastTick = n; $('time').textContent = n; document.body.classList.toggle('hurry', n <= 3);
   }
-  $('bar').style.transform = `scaleX(${Math.max(0, timeLeft / timeMax)})`;
+  // 曲と拍子木は、残り時間が減るほど速くなる
+  const left = clamp(timeLeft / timeMax, 0, 1);
+  tempo.speed = lerp(1.75, 1, left); tempo.hurry = timeLeft <= 3;
+  $('bar').style.transform = `scaleX(${left})`;
   return timeLeft <= 0;
 }
 
@@ -237,15 +242,21 @@ function decide() {
   }
 }
 
+// 池の中の鯉。影は、その鯉の少し下に落とす
+function deep(k, y) { k.shadow.visible = stage.shadows; k.u.uFloor.value = y - 0.5; }
+
 function grow(from, to, label, done) {
   growAt = clock; phase = { from, to, label, done, len0: length };
   growing = [...kept].sort((a, b) => a.slot - b.slot).map((k, i) => {
-    k.shadow.visible = false;
+    deep(k, -0.3);
     stage.pond.add(k.group);
     return { k, col: i, from: { x: k.x, z: k.z, h: k.h } };
   });
   $('age').textContent = '';
   setState('grow');
+  sound.scene(null, true);
+  music(null);
+  sweep(round === 1 ? 'D4 E4 G4 A4 B4 D5 E5 G5 A5 B5' : 'D4 Eb4 G4 A4 Bb4 D5 Eb5 G5 A5 Bb5', 0.13, 0.26, 0.9);
   sound.play('grow', 4.6 / (CONFIG.growSeconds + 0.6), 0.9);
 }
 
@@ -281,6 +292,8 @@ function startFinal() {
   $('goal').textContent = t('final');
   setTimer(CONFIG.finalSeconds);
   setState('final');
+  sound.scene(null, false);
+  music('final');
   sound.play('shishi', 1, 0.7);
 }
 function updateFinal(dt) {
@@ -299,7 +312,7 @@ function startShow(k) {
   rival = all.filter((o) => !everKept.includes(o) && fishSeen(o) || missed.includes(o)).filter((o) => o !== k).sort((a, b) => points(b.bp) - points(a.bp))[0];
   const shot = snapshot(stage.renderer, rival, 0, 150, 250, '#cfe3e3');
   $('seen').firstElementChild.replaceChildren(shot.canvas);
-  rival.shadow.visible = false; rival.u.uPond.value = 1; rival.grow = CONFIG.springGrow;
+  deep(rival, -0.3); rival.u.uPond.value = 1; rival.grow = CONFIG.springGrow;
   stage.pond.add(rival.group);
   for (const o of growing) { o.k.x0 = o.k.x; o.k.z0 = o.k.z; }
   buildBoard();
@@ -307,6 +320,8 @@ function startShow(k) {
   showAt = clock; beat = 0;
   layoutShow();
   setState('show');
+  sound.scene(null, false);
+  music('show');
   sound.play('grow', 1.1, 0.7);
 }
 const fishSeen = (o) => fish.includes(o) || firstTub.includes(o);
@@ -359,7 +374,8 @@ function updateShow(dt) {
         const c = stage.toScreen(side * showGap() / 2, showZ() + showLength() * 0.5 + 0.5), f = el('span', first ? 'yes' : 'no', t(first ? 'win' : 'second'));
         f.style.cssText = `left:${c.x}px;top:${c.y}px;max-width:${showGap() * stage.px - 6}px`; $('stamps').append(f);
       });
-      sound.play(won() ? 'win' : 'almost', 1, 0.7);
+      sound.play(won() ? 'win' : 'almost', 1, 0.6);
+      if (won()) sweep('D4 G4 A4 B4 D5 E5 G5 A5 B5 D6', 0.06, 0.3);
     } else { $('seen').classList.add('on'); sound.play('drop'); }
     beat++;
   }
@@ -479,6 +495,8 @@ async function showResult() {
   if (run !== resultRun) return;
   document.querySelector('.result').scrollTop = 0;
   setState('result');
+  sound.scene(null, false);
+  music('title');
   clearFish();
   await refill();
   lastShare.file = await shareImage(lastShare);
@@ -548,6 +566,8 @@ function openPond() {
   myPage = 0; fillPond();
   $('card').hidden = true;
   setState('mypond');
+  sound.scene('summer', false);
+  music('title');
 }
 function fillPond() {
   for (const k of myKoi) k.dispose();
@@ -557,7 +577,7 @@ function fillPond() {
   myKoi = list.slice(myPage * N, (myPage + 1) * N).map((o, i) => {
     const k = new Koi(o.bp);
     Object.assign(k, { won: o.won, x: (Math.random() - 0.5) * (stage.W - 4), z: (Math.random() - 0.5) * (stage.H - 6), h: Math.random() * 6.28, turn: 0, wish: 0, wishAt: 0, y: -0.4 - i * 0.55, len: 4.6 + (i % 3) * 0.5 });
-    k.grow = 1; k.u.uPond.value = 1; k.shadow.visible = false; stage.pond.add(k.group);
+    k.grow = 1; k.u.uPond.value = 1; deep(k, k.y); stage.pond.add(k.group);
     return k;
   });
 }
@@ -595,15 +615,18 @@ function goHome() {
   stage.u.uShow.value = 0; stage.u.uWipe.value = 1; stage.bubbleU.uOn.value = 0.25;
   for (const d of decor) d.group.visible = true;
   setState('title');
+  sound.scene(null, false);
+  music('title');
   startLabel();
 }
 
 // ---- 毎フレーム ----
-let last = 0, slow = 0, frames = 0, spent = 0;
+let last = 0, slow = 0, frames = 0, spent = 0, lost = false, odd = false;
 function frame(now) {
   requestAnimationFrame(frame);
   const raw = (now - last) / 1000; last = now;
-  if (document.hidden || state === 'busy') return;
+  if (lost || document.hidden || state === 'busy') return;
+  if (!ready && (odd = !odd)) return; // 読み込み中は1枚おきに描き、手を読み込みに回す
   if (state === 'result' || state === 'howto') return; // 紙の画面の裏では描かない
   const dt = Math.min(0.05, raw);
   clock += dt; shared.uTime.value = clock;
@@ -614,18 +637,31 @@ function frame(now) {
   if (state === 'show') updateShow(dt);
   if (state === 'mypond') updatePond(dt);
   stage.render();
-  // もたつく端末では、解像度と影を落とす
-  if (raw < 0.2) { frames++; spent += raw; }
-  if (frames === 30) {
-    slow = spent / frames > 0.0235 ? slow + 1 : 0; frames = 0; spent = 0;
-    if (slow >= 2 && query.get('q') !== 'high') {
-      slow = 0;
-      if (stage.lower()) {
-        for (const k of fish) k.shadow.visible = k.shadow.visible && stage.quality > 0.7;
-        stage.render(); // 大きさを変えると画面が消えるので、すぐ描き直す
-      }
-    }
-  }
+  if (ready && !filling && raw < 0.2) pace(raw);
+}
+
+// もたつく端末では、画質を段階的に下げる。下げても速くならないとき（省電力で毎秒30枚に
+// 固定されているときなど）は、元の画質に戻して、その回は触らない
+const FORCED = query.get('q');
+let locked = FORCED !== null, base = null;
+function pace(raw) {
+  if (locked) return;
+  frames++; spent += raw;
+  if (frames < 45) return;
+  const avg = (spent / frames) * 1000; frames = 0; spent = 0;
+  if (base && stage.level - base.level >= 2 && avg > base.avg * 0.9) { locked = true; setQuality(base.level); return; }
+  slow = avg > 23 ? slow + 1 : 0;
+  if (slow < 2) return;
+  slow = 0;
+  base ??= { avg, level: stage.level };
+  if (stage.level >= 3) { locked = true; return; }
+  setQuality(stage.level + 1);
+}
+function setQuality(n) {
+  stage.setLevel(n);
+  for (const k of [...all, ...decor, ...myKoi]) k.shadow.visible = stage.shadows;
+  store.set('level', stage.level);
+  stage.render(); // 大きさを変えると画面が消えるので、すぐ描き直す
 }
 
 function renderHow() {
@@ -656,9 +692,11 @@ function buildTune() {
   box.append(b);
 }
 
+function soundLabel() { $('sound').textContent = t(store.get('muted', false) ? 'sound_off' : 'sound_on'); }
 function startLabel() {
+  soundLabel();
   for (const no of [1, 2]) {
-    $(`pond${no}`).firstElementChild.textContent = t(ready || no !== pondNo ? `pond${no}` : 'loading');
+    $(`pond${no}`).querySelector('b').textContent = t(ready || no !== pondNo ? ['easy', 'hard'][no - 1] : 'loading');
     $(`pond${no}`).disabled = !ready;
   }
 }
@@ -681,14 +719,24 @@ async function boot() {
   $('lang').value = lang();
   $('lang').onchange = () => { setLanguage($('lang').value); store.set('lang', lang()); startLabel(); };
   const light = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600;
-  try { stage = new Stage($('view'), light && query.get('q') !== 'high'); } catch { $(`pond${pondNo}`).firstElementChild.textContent = t('nogl'); return; }
+  try { stage = new Stage($('view'), light && FORCED !== 'high'); } catch { $(`pond${pondNo}`).querySelector('b').textContent = t('nogl'); return; }
+  // 前回重かった端末は、1段だけ上げて始める（たまたま重かっただけなら、元に戻れる）
+  stage.setLevel(FORCED === null ? store.get('level', 0) - 1 : Number(FORCED) || 0);
   prepareGeometry(stage.light);
   decor = makeRound(7).filter(isChampion).slice(0, 2).map((bp) => new Koi(bp));
-  for (const d of decor.slice().reverse()) { d.grow = 1; d.u.uPond.value = 1; d.shadow.visible = false; stage.pond.add(d.group); }
+  for (const d of decor.slice().reverse()) { d.grow = 1; d.u.uPond.value = 1; deep(d, -0.3 - 2 * decor.indexOf(d)); stage.pond.add(d.group); }
   stage.u.uWipe.value = 1; stage.bubbleU.uOn.value = 0.25;
   requestAnimationFrame((n) => { last = n; frame(n); });
 
+  // どんな鯉が泳ぐ池か、ボタンに絵で見せる
+  [[1, 'kohaku', '#cf1f12'], [2, 'sanke', '#1d2422']].forEach(([no, variety, bg]) => {
+    const k = new Koi(makeRound(20261, { sanke: true }).find((b) => isChampion(b) && b.variety === variety));
+    const { canvas } = snapshot(stage.renderer, k, 1, 96, 220, bg), c = el('canvas'), x = c.getContext('2d');
+    c.width = 220; c.height = 96; x.translate(0, 96); x.rotate(-Math.PI / 2); x.drawImage(canvas, 0, 0);
+    $(`pond${no}`).prepend(c); k.dispose();
+  });
   const step = (from, to) => (x) => loadBar(pondNo)(from + (to - from) * x);
+  sound.mute(store.get('muted', false));
   await sound.prepareSounds(step(0, 0.6));
   upcoming = await prepareRound(step(0.6, 0.95));
   // 影と桶のシェーダーも先に用意し、始まった瞬間に引っかからないようにする
@@ -704,6 +752,7 @@ $('pond1').onclick = () => choosePond(1);
 $('pond2').onclick = () => choosePond(2);
 $('mine').onclick = $('toPond').onclick = openPond;
 $('home').onclick = goHome;
+$('sound').onclick = () => { const on = store.get('muted', false); store.set('muted', !on); sound.mute(!on); sound.unlock(); soundLabel(); if (on) sound.play('shishi'); };
 $('leave').onclick = closePond;
 $('more').onclick = () => { myPage++; fillPond(); };
 $('closeCard').onclick = () => { $('card').hidden = true; };
@@ -732,6 +781,11 @@ addEventListener('resize', () => {
   clearTimeout(resizing);
   resizing = setTimeout(() => { if (!stage) return; stage.resize(); layoutUi(); if (state === 'show') layoutShow(); }, 120);
 });
+// ほかのアプリに切り替えたあとなどに、端末が3Dの記憶を捨てることがある。戻ったら背景を描き直す
+$('view').addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; });
+$('view').addEventListener('webglcontextrestored', () => setTimeout(() => { lost = false; stage.applyRatio(); }));
+// 題名の画面で最初に触れたときから、曲を流す（それより前は、ブラウザが音を許さない）
+addEventListener('pointerup', () => { sound.wake(); if (ready && state === 'title' && !store.get('muted', false)) { sound.unlock(); music('title'); } }, true);
 document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
 if (tuning) buildTune();
 window.koiGame = { get fish() { return fish; }, get state() { return state; }, get stage() { return stage; }, get growing() { return growing.map((o) => o.k); }, get rival() { return rival; }, get missed() { return missed; }, get entrant() { return entrant; }, get myKoi() { return myKoi; }, points, isChampion, tap }; // 自動テスト用

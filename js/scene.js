@@ -23,6 +23,24 @@ function noiseTexture() {
   return tx;
 }
 
+// 水底に落ちる光の網。細胞の境目が明るい模様を1枚作り、ずらした2枚の暗いほうを取って揺らす
+function causticTexture() {
+  const N = 160, C = 5, d = new Uint8Array(N * N), pts = Array.from({ length: C * C }, () => [Math.random(), Math.random()]);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const u = (x / N) * C, v = (y / N) * C, i = Math.floor(u), j = Math.floor(v);
+    let a = 9, b = 9;
+    for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) {
+      const o = pts[((j + q + C) % C) * C + ((i + p + C) % C)], e = Math.hypot(i + p + o[0] - u, j + q + o[1] - v);
+      if (e < a) { b = a; a = e; } else if (e < b) b = e;
+    }
+    d[y * N + x] = 255 * Math.max(0, 1 - (b - a) * 1.7) ** 2.2;
+  }
+  const t = new THREE.DataTexture(d, N, N, THREE.RedFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true;
+  return t;
+}
+const CAUSTIC = 'uniform sampler2D uCaus; float caus(vec2 p, float t){ return min(texture2D(uCaus, p + vec2(t*.021, t*.013)).r, texture2D(uCaus, p*1.17 + vec2(-t*.016, t*.019) + .37).r); }';
+
 const worldVertex = `varying vec3 vW; varying vec3 vN; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; vN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*viewMatrix*w; }`;
 const quadVertex = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
 
@@ -34,16 +52,17 @@ export class Stage {
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // 色は自前のシェーダーで決めた値をそのまま出す
     this.renderer.autoClear = false;
     this.maxRatio = light ? 1.5 : 2;
-    this.quality = 1;
+    this.level = 0; // 0=きれい … 3=軽い
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 1, 120);
     this.camera.up.set(0, 0, -1);
     this.back = new THREE.Scene(); this.tub = new THREE.Scene(); this.pond = new THREE.Scene();
     this.noise = noiseTexture();
+    shared.uCaus.value = causticTexture();
     this.u = {
-      uTime: shared.uTime, uNoise: { value: this.noise },
+      uTime: shared.uTime, uNoise: { value: this.noise }, uCaus: shared.uCaus,
       uTub: { value: new THREE.Vector4() }, uOke: { value: new THREE.Vector4() },
       uGlare: { value: new THREE.Vector2(-99, 0) },
-      uRipple: { value: Array.from({ length: 4 }, () => new THREE.Vector3(0, 0, -99)) },
+      uRipple: { value: Array.from({ length: 4 }, () => new THREE.Vector3(0, 0, -99)) }, uRippling: { value: 0 },
       uWipe: { value: 0 }, uWipeAt: { value: new THREE.Vector2(0.5, 0.2) }, uAspect: { value: 1 },
       uShow: { value: 0 }, uShowY: { value: 0.5 },
     };
@@ -85,24 +104,27 @@ export class Stage {
     this.blit.frustumCulled = false; this.blit.renderOrder = -10;
     this.tub.add(this.blit);
 
-    // 水面：さざ波、すくった跡の輪、まぶしい反射
-    this.water = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.mat(`
-      uniform sampler2D uNoise; uniform float uTime; uniform vec2 uGlare; uniform vec3 uRipple[4]; uniform vec4 uTub, uOke; varying vec3 vW;
-      float rr(vec2 p, vec4 b, float k){ float r=min(b.z,b.w)*k; vec2 q=abs(p-b.xy)-b.zw+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
+    // 水面：光の網、すくった跡の輪、まぶしい反射。桶ごとに1枚ずつ張り、桶の外は計算しない
+    this.waters = [['uTub', '.36'], ['uOke', '1.']].map(([box, k]) => {
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.mat(`
+      uniform sampler2D uNoise; uniform float uTime, uRippling; uniform vec2 uGlare; uniform vec3 uRipple[4]; uniform vec4 ${box}; varying vec3 vW;
+      ${CAUSTIC}
       void main(){
-        vec2 p = vW.xz;
-        float d = min(rr(p,uTub,.36), rr(p,uOke,1.));
-        if (d > 0.) discard;
-        float a = texture2D(uNoise, p*0.055+vec2(uTime*.013,uTime*.009)).g, b = texture2D(uNoise, p*0.06-vec2(uTime*.011,-uTime*.012)).g;
-        float line = smoothstep(0.055,0.,abs(a-b));
-        float w = line*0.26;
-        for (int i=0;i<4;i++){ float t=uTime-uRipple[i].z; float r=length(p-uRipple[i].xy); w += smoothstep(0.16,0.,abs(r-t*2.6))*0.6*max(0.,1.-t*1.3)*step(0.,t); }
-        float g = exp(-pow((p.y+p.x*.55-uGlare.x)/1.7,2.));
-        w += uGlare.y*g*(0.62+0.9*(a+b-0.9));
-        gl_FragColor = vec4(vec3(1.), clamp(w,0.,0.93));
+        vec2 p = vW.xz; float r0 = min(${box}.z,${box}.w)*${k}; vec2 q = abs(p-${box}.xy)-${box}.zw+r0;
+        float d = r0 - length(max(q,0.)); // 縁からの距離
+        if (d < 0.) discard;
+        vec2 wob = vec2(sin(p.y*1.7+uTime*1.1), sin(p.x*1.6-uTime*.9))*.012;
+        float w = caus(p*.092+wob, uTime)*.5;
+        float n = texture2D(uNoise, p*.03+vec2(uTime*.012,-uTime*.008)).r;
+        w += smoothstep(.52,.85,n)*.13 + smoothstep(.16,0.,d)*.22; // 空の映りこみと、水ぎわ
+        if (uRippling > 0.) for (int i=0;i<4;i++){ float t=uTime-uRipple[i].z; float x=length(p-uRipple[i].xy)-t*2.6; w += (smoothstep(.16,0.,abs(x))+.5*smoothstep(.12,0.,abs(x+.42)))*.55*max(0.,1.-t*1.1)*step(0.,t); }
+        if (uGlare.y > 0.) w += uGlare.y*exp(-pow((p.y+p.x*.55-uGlare.x)/1.7,2.))*(.55+.8*n);
+        gl_FragColor = vec4(vec3(1.), clamp(w,0.,.93));
       }`, { transparent: true, depthTest: false, depthWrite: false }));
-    this.water.rotation.x = -Math.PI / 2; this.water.renderOrder = 5;
-    this.tub.add(this.water);
+      w.rotation.x = -Math.PI / 2; w.renderOrder = 5;
+      this.tub.add(w);
+      return w;
+    });
 
     // すくう網
     this.net = new THREE.Group();
@@ -125,6 +147,7 @@ export class Stage {
       uniforms: this.u, vertexShader: quadVertex, depthTest: false, depthWrite: false,
       fragmentShader: `
       uniform sampler2D uNoise; uniform float uTime, uWipe, uAspect, uShow, uShowY; uniform vec2 uWipeAt; varying vec2 vUv;
+      ${CAUSTIC}
       void main(){
         vec2 p = vec2(vUv.x*uAspect, vUv.y);
         vec4 n = texture2D(uNoise, p*.42+vec2(uTime*.006,-uTime*.008));
@@ -133,12 +156,15 @@ export class Stage {
         if (e < 0.) discard;
         float light = smoothstep(1.25,.05,length(p-vec2(uAspect*.28,.92)));
         vec3 c = mix(vec3(.012,.115,.10), vec3(.055,.36,.275), light*.75+n.r*.22);
-        float a = texture2D(uNoise,p*.8+vec2(uTime*.017,uTime*.01)).g, b = texture2D(uNoise,p*.9-vec2(uTime*.013,uTime*.015)).g;
-        c += vec3(.45,.75,.55)*smoothstep(.05,0.,abs(a-b))*(.05+.17*light);
+        float net = caus(p*1.25+(n.ga-.5)*.05, uTime*.8);
+        c += vec3(.42,.78,.56)*net*(.08+.32*light);
+        // 水面から差しこむ光の筋
+        float k = p.x+p.y*.45, ray = sin(k*17.+uTime*.21)*sin(k*7.3-uTime*.13);
+        c += vec3(.20,.42,.30)*max(ray,0.)*light*.16;
         // 品評会の会場：木の床に置いた、青い丸水槽
         if (uShow > 0.) {
           float d = length(p-vec2(uAspect*.5,uShowY)) - .375;
-          vec3 s = mix(vec3(.10,.45,.80), vec3(.03,.24,.58), smoothstep(-.4,0.,d)) + vec3(.5,.7,.8)*smoothstep(.05,0.,abs(a-b))*.16;
+          vec3 s = mix(vec3(.10,.45,.80), vec3(.03,.24,.58), smoothstep(-.4,0.,d)) + vec3(.45,.68,.80)*net*.42;
           s = mix(s, vec3(.90,.95,.97)*(.82+.18*smoothstep(.0,.016,d)), smoothstep(-.002,.001,d));
           float plank = fract(p.y*9.); vec3 fl = mix(vec3(.30,.19,.12),vec3(.37,.25,.16),fract(sin(floor(p.y*9.)*41.3)*97.))*(.8+.35*texture2D(uNoise,vec2(p.x*.5,p.y*6.)).b);
           fl *= smoothstep(0.,.03,min(plank,1.-plank))*.35+.65; fl *= mix(.35,.85,smoothstep(.02,.14,d));
@@ -198,8 +224,9 @@ export class Stage {
     this.wide = aspect >= 1.5; // 横長なら、品評会の点数を横に置く
     this.u.uShowY.value = this.wide ? 0.5 : 0.56;
     this.u.uWipeAt.value.set(0.5 + this.okeBox.x / W, 0.5 - okeZ / H);
-    const z0 = this.tubBox.z - this.tubBox.hz, z1 = okeZ + okeH;
-    this.water.scale.set(10, z1 - z0, 1); this.water.position.set(0, 0, (z0 + z1) / 2);
+    [this.tubBox, this.okeBox].forEach((b, i) => {
+      this.waters[i].scale.set(b.hx * 2, b.hz * 2, 1); this.waters[i].position.set(b.x, 0, b.z);
+    });
     for (const m of this.leaves) m.position.set(m.userData.x * W / 2, 0.2, m.userData.z * H / 2);
     this.buildTubs();
     this.applyRatio();
@@ -247,7 +274,7 @@ export class Stage {
   }
 
   applyRatio() {
-    this.renderer.setPixelRatio(Math.max(0.8, Math.min(devicePixelRatio || 1, this.maxRatio) * this.quality));
+    this.renderer.setPixelRatio(Math.max(0.8, Math.min(devicePixelRatio || 1, this.maxRatio) * [1, 0.8, 0.66, 0.55][this.level]));
     this.renderer.setSize(innerWidth, innerHeight, false);
     this.bubbleU.uPx.value = this.renderer.getPixelRatio();
     const s = this.renderer.getDrawingBufferSize(new THREE.Vector2());
@@ -261,18 +288,15 @@ export class Stage {
     this.blit.material.uniforms.t.value = this.baked.texture;
   }
 
-  // 重い端末では、解像度を段階的に下げる
-  lower() {
-    if (this.quality < 0.6) return false;
-    this.quality *= 0.8;
-    this.applyRatio();
-    return true;
-  }
+  // 端末に合わせた軽さ。1:解像度を下げる 2:さらに影をなくす 3:さらに解像度を下げる
+  setLevel(n) { this.level = Math.max(0, Math.min(3, n)); this.applyRatio(); }
+  get shadows() { return this.level < 2; }
 
-  ripple(x, z) { this.u.uRipple.value[this.ripplesAt++ % 4].set(x, z, shared.uTime.value); }
+  ripple(x, z) { this.lastRipple = shared.uTime.value; this.u.uRipple.value[this.ripplesAt++ % 4].set(x, z, shared.uTime.value); }
 
   render() {
     const r = this.renderer, wipe = this.u.uWipe.value;
+    this.u.uRippling.value = shared.uTime.value - (this.lastRipple ?? -9) < 1 ? 1 : 0;
     r.setRenderTarget(null);
     r.clear();
     if (wipe < 1) r.render(this.tub, this.camera);

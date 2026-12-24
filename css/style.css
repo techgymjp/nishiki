@@ -19,7 +19,6 @@ h1{font-size:clamp(34px,10vw,58px);max-width:13em;text-align:center;text-shadow:
 :lang(ja) h1{writing-mode:vertical-rl;font-size:clamp(30px,min(15vw,7.6vh),84px);letter-spacing:.06em;align-self:flex-end;margin-right:max(0px,calc(50vw - 230px));text-wrap:nowrap}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(300px,100%);text-align:center}
 .menu .main{font-size:20px;line-height:1.2;padding:14px;grid-column:1/-1}
-#lang{grid-column:1/-1}
 .menu .plain{line-height:1.2;padding-inline:8px}
 .menu .main:disabled{background:#5d2a22;cursor:wait}
 .pond i{position:absolute;inset-block:0;inset-inline-start:0;width:0;background:#ffffff38}
@@ -143,3 +142,13 @@ h1{font-size:clamp(34px,10vw,58px);max-width:13em;text-align:center;text-shadow:
 #got:empty{display:none}
 #stats span{overflow-wrap:anywhere}:lang(sw) #stats span{font-size:12.5px}
 @media(max-height:480px){.foot{grid-template-columns:1.6fr 1fr 1fr 1fr;padding-block:6px}.foot button{min-height:44px;padding-block:4px;font-size:15px}}
+
+/* 難しさの2つのボタン：色と、泳ぐ鯉の絵で見分ける */
+.menu{width:min(320px,100%)}
+.menu .pond{display:grid;grid-template-columns:104px 1fr;column-gap:10px;align-items:center;text-align:start;padding:9px 12px 9px 8px;min-height:66px}
+[dir=rtl] .menu .pond{padding:9px 8px 9px 12px}
+.pond canvas{grid-row:1/3;width:104px;height:45px}
+.pond b{grid-column:2;font-size:21px;line-height:1.15;align-self:end}.pond small{grid-column:2;font-size:13px;line-height:1.25;font-weight:500;align-self:start}
+#pond2{background:#1d2422}#pond2:disabled{background:#1d2422}
+@media(max-height:480px){.menu .pond{min-height:54px;padding-block:5px}}
+@media(max-height:600px) and (max-aspect-ratio:1/1){:lang(ja) h1{font-size:5.4vh}.title{padding-block:3vh}.menu{gap:7px}.menu .pond{min-height:58px;padding-block:5px}}

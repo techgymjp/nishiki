@@ -3,7 +3,8 @@ const KEYS = `title how back loading goal keep decide full year champ almost got
 g_body g_red g_edge g_layout b_body b_red b_edge b_front b_rear b_side b_few s_body s_color s_pattern
 h_scoop h_back h_rule h_look h_red h_rest pc share again copied nogl
 autumn goal2 final show yours rival win second seen h_flow
-pond1 pond2 mypond empty more joined score best acc eye fast trend g_sumi b_sumi h_sanke h_score v_kohaku v_sanke`.split(/\s+/);
+mypond empty more joined score best acc eye fast trend g_sumi b_sumi h_sanke h_score v_kohaku v_sanke
+sound_on sound_off easy hard easy_s hard_s`.split(/\s+/);
 
 const RAW = {
   ja: ['日本語', `錦鯉の目利き
@@ -914,30 +915,77 @@ const SHOW = {
 
 // 段階3（大正三色、得点、自分の池）の文言
 const POND = {
-  "ja": "はじめての池|三色の池|自分の池|品評会に出した鯉が、ここで泳ぎます。|ほかの鯉を見る|この鯉は、自分の池に入りました。|得点|最高|的中率|目利き|早決め|的中率の移り変わり|うっすらした影がまとまっている（のちの黒）|影が細かく散っている|大正三色の黒は、あとから出てきます。稚魚のうちは、うっすらした影が目印です。|名魚を続けて当てると点が増えます。早く決めると、残り時間も点になります。|紅白|大正三色",
-  "en": "Beginner's pond|Sanke pond|My pond|Koi you enter in the show will swim here.|See other koi|This koi now lives in your pond.|Score|Best|Accuracy|Good eye|Quick choice|Your accuracy over time|Faint shadows in neat groups (future black)|Shadows scattered in tiny specks|A Sanke's black markings appear later. In babies, look for faint shadows.|Champions in a row score more. Choose early and the time left adds points.|Kohaku|Taisho Sanke",
-  "es": "Estanque inicial|Estanque Sanke|Mi estanque|Aquí nadarán las koi que lleves al concurso.|Ver otras koi|Esta koi ya vive en tu estanque.|Puntos|Récord|Aciertos|Buen ojo|Rapidez|Tus aciertos con el tiempo|Sombras tenues bien agrupadas (futuro negro)|Sombras dispersas en motitas|El negro de la Sanke aparece más tarde. En las crías, busca sombras tenues.|Acertar varias seguidas da más puntos. Si decides pronto, el tiempo restante también suma.|Kohaku|Taisho Sanke",
-  "pt": "Lago inicial|Lago Sanke|Meu lago|As carpas que forem ao concurso vão nadar aqui.|Ver outras carpas|Esta carpa agora vive no seu lago.|Pontos|Recorde|Acertos|Bom olho|Rapidez|Seus acertos ao longo do tempo|Sombras leves bem agrupadas (futuro preto)|Sombras espalhadas em pintinhas|O preto da Sanke aparece mais tarde. Nos filhotes, procure sombras leves.|Acertar várias seguidas vale mais. Se decidir cedo, o tempo restante vira pontos.|Kohaku|Taisho Sanke",
-  "de": "Anfängerteich|Sanke-Teich|Mein Teich|Koi, die du zur Schau schickst, schwimmen hier.|Andere Koi ansehen|Dieser Koi lebt jetzt in deinem Teich.|Punkte|Rekord|Trefferquote|Gutes Auge|Schnelle Wahl|Deine Trefferquote im Verlauf|Zarte Schatten in klaren Gruppen (später schwarz)|Schatten in kleinen Sprenkeln verstreut|Das Schwarz des Sanke erscheint erst später. Achte bei Jungfischen auf zarte Schatten.|Mehrere Champions in Folge bringen mehr Punkte. Wer früh wählt, bekommt Punkte für die Restzeit.|Kohaku|Taisho Sanke",
-  "fr": "Étang débutant|Étang Sanke|Mon étang|Les carpes présentées au concours nageront ici.|Voir d’autres carpes|Cette carpe vit maintenant dans votre étang.|Score|Record|Réussite|Bon œil|Rapidité|Votre réussite au fil du temps|Ombres légères bien groupées (futur noir)|Ombres éparpillées en petits points|Le noir de la Sanke apparaît plus tard. Chez les petits, cherchez des ombres légères.|Plusieurs championnes d’affilée rapportent plus. Le temps restant donne aussi des points.|Kohaku|Taisho Sanke",
-  "it": "Stagno iniziale|Stagno Sanke|Il mio stagno|Le carpe che porti alla mostra nuoteranno qui.|Vedi altre carpe|Questa carpa ora vive nel tuo stagno.|Punti|Record|Precisione|Buon occhio|Rapidità|La tua precisione nel tempo|Ombre tenui ben raggruppate (futuro nero)|Ombre sparse in puntini|Il nero della Sanke compare più tardi. Nei piccoli, cerca ombre tenui.|Più campionesse di fila valgono di più. Se scegli presto, anche il tempo rimasto dà punti.|Kohaku|Taisho Sanke",
-  "ko": "첫 연못|삼색 연못|내 연못|품평회에 나간 잉어가 여기서 헤엄쳐요.|다른 잉어 보기|이 잉어는 이제 내 연못에 살아요.|점수|최고|적중률|안목|빠른 결정|적중률 변화|옅은 그림자가 잘 모여 있음 (나중의 검정)|그림자가 잘게 흩어져 있음|다이쇼 산쇼쿠의 검정은 나중에 나타나요. 새끼 때는 옅은 그림자를 찾으세요.|챔피언을 연달아 맞히면 점수가 커져요. 빨리 정하면 남은 시간도 점수가 돼요.|고하쿠|다이쇼 산쇼쿠",
-  "zh-Hant": "新手池塘|三色池塘|我的池塘|參加過品評會的錦鯉會在這裡游。|看其他錦鯉|這條錦鯉已經住進你的池塘。|得分|最高|命中率|眼力|快速決定|命中率的變化|淡淡的影子聚在一起（日後的黑色）|影子散成細點|大正三色的黑色之後才會出現。幼魚時要找淡淡的影子。|連續選中冠軍，得分會更高。早點決定，剩餘時間也會算分。|紅白|大正三色",
-  "id": "Kolam pemula|Kolam Sanke|Kolamku|Koi yang ikut kontes akan berenang di sini.|Lihat koi lain|Koi ini sekarang tinggal di kolammu.|Skor|Terbaik|Ketepatan|Mata jeli|Cepat memilih|Ketepatanmu dari waktu ke waktu|Bayangan tipis mengelompok rapi (calon hitam)|Bayangan tersebar jadi bintik kecil|Warna hitam Sanke muncul belakangan. Pada anak koi, cari bayangan tipis.|Juara berturut-turut memberi skor lebih besar. Pilih lebih cepat, sisa waktu jadi poin.|Kohaku|Taisho Sanke",
-  "ru": "Пруд новичка|Пруд Санкэ|Мой пруд|Здесь будут плавать кои, побывавшие на выставке.|Другие кои|Этот кои теперь живёт в вашем пруду.|Очки|Рекорд|Точность|Верный глаз|Быстрый выбор|Как меняется ваша точность|Лёгкие тени собраны в пятна (будущий чёрный)|Тени рассыпаны мелкими точками|Чёрный цвет у Тайсё Санкэ появляется позже. У мальков ищите лёгкие тени.|Чемпионы подряд дают больше очков. Оставшееся время тоже приносит очки.|Кохаку|Тайсё Санкэ",
-  "vi": "Ao tập chơi|Ao Sanke|Ao của tôi|Cá đã đi thi sẽ bơi ở đây.|Xem cá khác|Con cá này giờ sống trong ao của bạn.|Điểm|Cao nhất|Độ chính xác|Tinh mắt|Chọn nhanh|Độ chính xác của bạn theo thời gian|Bóng mờ tụ thành mảng (sau này là màu đen)|Bóng mờ rải rác thành đốm nhỏ|Màu đen của Sanke xuất hiện muộn hơn. Ở cá con, hãy tìm bóng mờ.|Chọn đúng liên tiếp được nhiều điểm hơn. Chọn sớm thì thời gian còn lại cũng thành điểm.|Kohaku|Taisho Sanke",
-  "tr": "Başlangıç göleti|Sanke göleti|Benim göletim|Yarışmaya katılan koiler burada yüzer.|Diğer koileri gör|Bu koi artık senin göletinde yaşıyor.|Puan|En iyi|İsabet|Keskin göz|Hızlı seçim|Zaman içinde isabetin|Düzgün kümelenmiş soluk gölgeler (ileride siyah)|Küçük benekler halinde dağınık gölgeler|Sanke'nin siyahı sonradan ortaya çıkar. Yavrularda soluk gölgeleri ara.|Art arda şampiyon bulmak daha çok puan getirir. Erken seçersen kalan süre de puan olur.|Kohaku|Taisho Sanke",
-  "th": "บ่อมือใหม่|บ่อซันเก้|บ่อของฉัน|ปลาที่ส่งเข้าประกวดจะว่ายอยู่ที่นี่|ดูปลาตัวอื่น|ปลาตัวนี้มาอยู่ในบ่อของคุณแล้ว|คะแนน|สูงสุด|ความแม่นยำ|ตาแหลม|ตัดสินใจเร็ว|ความแม่นยำที่ผ่านมา|เงาจางๆ รวมเป็นกลุ่ม (จะเป็นสีดำ)|เงากระจายเป็นจุดเล็กๆ|สีดำของซันเก้จะขึ้นทีหลัง ตอนเป็นลูกปลาให้มองหาเงาจางๆ|เลือกแชมป์ถูกติดกันได้คะแนนมากขึ้น ตัดสินใจเร็ว เวลาที่เหลือก็เป็นคะแนน|โคฮากุ|ไทโช ซันเก้",
-  "ar": "بركة المبتدئين|بركة سانكي|بركتي|هنا تسبح الأسماك التي شاركت في المعرض.|شاهد أسماكًا أخرى|هذه السمكة تعيش الآن في بركتك.|النقاط|الأفضل|الدقة|عين خبيرة|اختيار سريع|تطور دقتك|ظلال خفيفة متجمعة (ستصبح سوداء)|ظلال متناثرة كنقاط صغيرة|يظهر اللون الأسود لدى سانكي لاحقًا. ابحث عن ظلال خفيفة في الصغار.|اختيار أبطال متتالين يمنح نقاطًا أكثر، والوقت المتبقي يضيف نقاطًا أيضًا.|كوهاكو|تايشو سانكي",
-  "hi": "पहला तालाब|सांके तालाब|मेरा तालाब|प्रतियोगिता में गई मछलियाँ यहाँ तैरेंगी।|दूसरी मछलियाँ देखें|यह मछली अब आपके तालाब में रहती है।|अंक|सर्वश्रेष्ठ|सटीकता|पारखी नज़र|जल्दी फ़ैसला|समय के साथ आपकी सटीकता|हल्की छाया साफ़ समूहों में (आगे चलकर काली)|छाया छोटे छींटों में बिखरी|सांके का काला रंग बाद में आता है। बचपन में हल्की छाया ढूँढें।|लगातार चैंपियन चुनने पर ज़्यादा अंक मिलते हैं। जल्दी चुनें तो बचा समय भी अंक देता है।|कोहाकू|ताइशो सांके",
-  "bn": "প্রথম পুকুর|সাঙ্কে পুকুর|আমার পুকুর|প্রতিযোগিতায় পাঠানো মাছ এখানে সাঁতার কাটবে।|অন্য মাছ দেখুন|এই মাছটি এখন আপনার পুকুরে থাকে।|স্কোর|সেরা|নির্ভুলতা|জহুরির চোখ|দ্রুত সিদ্ধান্ত|সময়ের সঙ্গে আপনার নির্ভুলতা|হালকা ছায়া গুছিয়ে আছে (পরে কালো হবে)|ছায়া ছোট ছোট ফোঁটায় ছড়ানো|সাঙ্কের কালো রং পরে আসে। ছোট মাছে হালকা ছায়া খুঁজুন।|পরপর চ্যাম্পিয়ন বাছলে বেশি স্কোর। আগে বাছলে বাকি সময়ও স্কোরে যোগ হয়।|কোহাকু|তাইশো সাঙ্কে",
-  "ur": "پہلا تالاب|سانکے تالاب|میرا تالاب|مقابلے میں گئی مچھلیاں یہاں تیریں گی۔|دوسری مچھلیاں دیکھیں|یہ مچھلی اب آپ کے تالاب میں رہتی ہے۔|اسکور|بہترین|درستگی|پارکھی نظر|جلد فیصلہ|وقت کے ساتھ آپ کی درستگی|ہلکے سائے اکٹھے ہیں (بعد میں سیاہ)|سائے چھوٹے نقطوں میں بکھرے ہوئے|سانکے کا سیاہ رنگ بعد میں آتا ہے۔ بچپن میں ہلکے سائے تلاش کریں۔|لگاتار چیمپئن چننے پر زیادہ اسکور ملتا ہے۔ جلد چنیں تو بچا ہوا وقت بھی اسکور بنتا ہے۔|کوہاکو|تائیشو سانکے",
-  "sw": "Bwawa la kuanzia|Bwawa la Sanke|Bwawa langu|Samaki walioshindana wataogelea hapa.|Ona samaki wengine|Samaki huyu sasa anaishi kwenye bwawa lako.|Alama|Bora zaidi|Usahihi|Jicho kali|Uamuzi wa haraka|Usahihi wako kwa muda|Vivuli hafifu vilivyokusanyika (vitakuwa vyeusi)|Vivuli vilivyotawanyika kama vidoa vidogo|Weusi wa Sanke hutokea baadaye. Kwa wadogo, tafuta vivuli hafifu.|Mabingwa mfululizo huleta alama zaidi. Ukichagua mapema, muda uliobaki huongeza alama.|Kohaku|Taisho Sanke",
-  "ta": "தொடக்கக் குளம்|சாங்கே குளம்|என் குளம்|போட்டிக்குச் சென்ற மீன்கள் இங்கே நீந்தும்.|மற்ற மீன்களைப் பார்|இந்த மீன் இப்போது உங்கள் குளத்தில் வாழ்கிறது.|புள்ளிகள்|சிறந்தது|துல்லியம்|கூரிய கண்|விரைவு முடிவு|காலப்போக்கில் உங்கள் துல்லியம்|மெல்லிய நிழல்கள் சேர்ந்து உள்ளன (பின்னர் கருப்பு)|நிழல்கள் சிறு புள்ளிகளாகச் சிதறி உள்ளன|சாங்கேயின் கருப்பு நிறம் பின்னர் தோன்றும். குஞ்சுகளில் மெல்லிய நிழலைத் தேடுங்கள்.|தொடர்ந்து சாம்பியன்களைத் தேர்ந்தால் அதிக புள்ளிகள். விரைவாக முடிவெடுத்தால் மீதி நேரமும் புள்ளியாகும்.|கோஹாகு|தைஷோ சாங்கே",
+  "ja": "自分の池|品評会に出した鯉が、ここで泳ぎます。|ほかの鯉を見る|この鯉は、自分の池に入りました。|得点|最高|的中率|目利き|早決め|的中率の移り変わり|うっすらした影がまとまっている（のちの黒）|影が細かく散っている|大正三色の黒は、あとから出てきます。稚魚のうちは、うっすらした影が目印です。|名魚を続けて当てると点が増えます。早く決めると、残り時間も点になります。|紅白|大正三色",
+  "en": "My pond|Koi you enter in the show will swim here.|See other koi|This koi now lives in your pond.|Score|Best|Accuracy|Good eye|Quick choice|Your accuracy over time|Faint shadows in neat groups (future black)|Shadows scattered in tiny specks|A Sanke's black markings appear later. In babies, look for faint shadows.|Champions in a row score more. Choose early and the time left adds points.|Kohaku|Taisho Sanke",
+  "es": "Mi estanque|Aquí nadarán las koi que lleves al concurso.|Ver otras koi|Esta koi ya vive en tu estanque.|Puntos|Récord|Aciertos|Buen ojo|Rapidez|Tus aciertos con el tiempo|Sombras tenues bien agrupadas (futuro negro)|Sombras dispersas en motitas|El negro de la Sanke aparece más tarde. En las crías, busca sombras tenues.|Acertar varias seguidas da más puntos. Si decides pronto, el tiempo restante también suma.|Kohaku|Taisho Sanke",
+  "pt": "Meu lago|As carpas que forem ao concurso vão nadar aqui.|Ver outras carpas|Esta carpa agora vive no seu lago.|Pontos|Recorde|Acertos|Bom olho|Rapidez|Seus acertos ao longo do tempo|Sombras leves bem agrupadas (futuro preto)|Sombras espalhadas em pintinhas|O preto da Sanke aparece mais tarde. Nos filhotes, procure sombras leves.|Acertar várias seguidas vale mais. Se decidir cedo, o tempo restante vira pontos.|Kohaku|Taisho Sanke",
+  "de": "Mein Teich|Koi, die du zur Schau schickst, schwimmen hier.|Andere Koi ansehen|Dieser Koi lebt jetzt in deinem Teich.|Punkte|Rekord|Trefferquote|Gutes Auge|Schnelle Wahl|Deine Trefferquote im Verlauf|Zarte Schatten in klaren Gruppen (später schwarz)|Schatten in kleinen Sprenkeln verstreut|Das Schwarz des Sanke erscheint erst später. Achte bei Jungfischen auf zarte Schatten.|Mehrere Champions in Folge bringen mehr Punkte. Wer früh wählt, bekommt Punkte für die Restzeit.|Kohaku|Taisho Sanke",
+  "fr": "Mon étang|Les carpes présentées au concours nageront ici.|Voir d’autres carpes|Cette carpe vit maintenant dans votre étang.|Score|Record|Réussite|Bon œil|Rapidité|Votre réussite au fil du temps|Ombres légères bien groupées (futur noir)|Ombres éparpillées en petits points|Le noir de la Sanke apparaît plus tard. Chez les petits, cherchez des ombres légères.|Plusieurs championnes d’affilée rapportent plus. Le temps restant donne aussi des points.|Kohaku|Taisho Sanke",
+  "it": "Il mio stagno|Le carpe che porti alla mostra nuoteranno qui.|Vedi altre carpe|Questa carpa ora vive nel tuo stagno.|Punti|Record|Precisione|Buon occhio|Rapidità|La tua precisione nel tempo|Ombre tenui ben raggruppate (futuro nero)|Ombre sparse in puntini|Il nero della Sanke compare più tardi. Nei piccoli, cerca ombre tenui.|Più campionesse di fila valgono di più. Se scegli presto, anche il tempo rimasto dà punti.|Kohaku|Taisho Sanke",
+  "ko": "내 연못|품평회에 나간 잉어가 여기서 헤엄쳐요.|다른 잉어 보기|이 잉어는 이제 내 연못에 살아요.|점수|최고|적중률|안목|빠른 결정|적중률 변화|옅은 그림자가 잘 모여 있음 (나중의 검정)|그림자가 잘게 흩어져 있음|다이쇼 산쇼쿠의 검정은 나중에 나타나요. 새끼 때는 옅은 그림자를 찾으세요.|챔피언을 연달아 맞히면 점수가 커져요. 빨리 정하면 남은 시간도 점수가 돼요.|고하쿠|다이쇼 산쇼쿠",
+  "zh-Hant": "我的池塘|參加過品評會的錦鯉會在這裡游。|看其他錦鯉|這條錦鯉已經住進你的池塘。|得分|最高|命中率|眼力|快速決定|命中率的變化|淡淡的影子聚在一起（日後的黑色）|影子散成細點|大正三色的黑色之後才會出現。幼魚時要找淡淡的影子。|連續選中冠軍，得分會更高。早點決定，剩餘時間也會算分。|紅白|大正三色",
+  "id": "Kolamku|Koi yang ikut kontes akan berenang di sini.|Lihat koi lain|Koi ini sekarang tinggal di kolammu.|Skor|Terbaik|Ketepatan|Mata jeli|Cepat memilih|Ketepatanmu dari waktu ke waktu|Bayangan tipis mengelompok rapi (calon hitam)|Bayangan tersebar jadi bintik kecil|Warna hitam Sanke muncul belakangan. Pada anak koi, cari bayangan tipis.|Juara berturut-turut memberi skor lebih besar. Pilih lebih cepat, sisa waktu jadi poin.|Kohaku|Taisho Sanke",
+  "ru": "Мой пруд|Здесь будут плавать кои, побывавшие на выставке.|Другие кои|Этот кои теперь живёт в вашем пруду.|Очки|Рекорд|Точность|Верный глаз|Быстрый выбор|Как меняется ваша точность|Лёгкие тени собраны в пятна (будущий чёрный)|Тени рассыпаны мелкими точками|Чёрный цвет у Тайсё Санкэ появляется позже. У мальков ищите лёгкие тени.|Чемпионы подряд дают больше очков. Оставшееся время тоже приносит очки.|Кохаку|Тайсё Санкэ",
+  "vi": "Ao của tôi|Cá đã đi thi sẽ bơi ở đây.|Xem cá khác|Con cá này giờ sống trong ao của bạn.|Điểm|Cao nhất|Độ chính xác|Tinh mắt|Chọn nhanh|Độ chính xác của bạn theo thời gian|Bóng mờ tụ thành mảng (sau này là màu đen)|Bóng mờ rải rác thành đốm nhỏ|Màu đen của Sanke xuất hiện muộn hơn. Ở cá con, hãy tìm bóng mờ.|Chọn đúng liên tiếp được nhiều điểm hơn. Chọn sớm thì thời gian còn lại cũng thành điểm.|Kohaku|Taisho Sanke",
+  "tr": "Benim göletim|Yarışmaya katılan koiler burada yüzer.|Diğer koileri gör|Bu koi artık senin göletinde yaşıyor.|Puan|En iyi|İsabet|Keskin göz|Hızlı seçim|Zaman içinde isabetin|Düzgün kümelenmiş soluk gölgeler (ileride siyah)|Küçük benekler halinde dağınık gölgeler|Sanke'nin siyahı sonradan ortaya çıkar. Yavrularda soluk gölgeleri ara.|Art arda şampiyon bulmak daha çok puan getirir. Erken seçersen kalan süre de puan olur.|Kohaku|Taisho Sanke",
+  "th": "บ่อของฉัน|ปลาที่ส่งเข้าประกวดจะว่ายอยู่ที่นี่|ดูปลาตัวอื่น|ปลาตัวนี้มาอยู่ในบ่อของคุณแล้ว|คะแนน|สูงสุด|ความแม่นยำ|ตาแหลม|ตัดสินใจเร็ว|ความแม่นยำที่ผ่านมา|เงาจางๆ รวมเป็นกลุ่ม (จะเป็นสีดำ)|เงากระจายเป็นจุดเล็กๆ|สีดำของซันเก้จะขึ้นทีหลัง ตอนเป็นลูกปลาให้มองหาเงาจางๆ|เลือกแชมป์ถูกติดกันได้คะแนนมากขึ้น ตัดสินใจเร็ว เวลาที่เหลือก็เป็นคะแนน|โคฮากุ|ไทโช ซันเก้",
+  "ar": "بركتي|هنا تسبح الأسماك التي شاركت في المعرض.|شاهد أسماكًا أخرى|هذه السمكة تعيش الآن في بركتك.|النقاط|الأفضل|الدقة|عين خبيرة|اختيار سريع|تطور دقتك|ظلال خفيفة متجمعة (ستصبح سوداء)|ظلال متناثرة كنقاط صغيرة|يظهر اللون الأسود لدى سانكي لاحقًا. ابحث عن ظلال خفيفة في الصغار.|اختيار أبطال متتالين يمنح نقاطًا أكثر، والوقت المتبقي يضيف نقاطًا أيضًا.|كوهاكو|تايشو سانكي",
+  "hi": "मेरा तालाब|प्रतियोगिता में गई मछलियाँ यहाँ तैरेंगी।|दूसरी मछलियाँ देखें|यह मछली अब आपके तालाब में रहती है।|अंक|सर्वश्रेष्ठ|सटीकता|पारखी नज़र|जल्दी फ़ैसला|समय के साथ आपकी सटीकता|हल्की छाया साफ़ समूहों में (आगे चलकर काली)|छाया छोटे छींटों में बिखरी|सांके का काला रंग बाद में आता है। बचपन में हल्की छाया ढूँढें।|लगातार चैंपियन चुनने पर ज़्यादा अंक मिलते हैं। जल्दी चुनें तो बचा समय भी अंक देता है।|कोहाकू|ताइशो सांके",
+  "bn": "আমার পুকুর|প্রতিযোগিতায় পাঠানো মাছ এখানে সাঁতার কাটবে।|অন্য মাছ দেখুন|এই মাছটি এখন আপনার পুকুরে থাকে।|স্কোর|সেরা|নির্ভুলতা|জহুরির চোখ|দ্রুত সিদ্ধান্ত|সময়ের সঙ্গে আপনার নির্ভুলতা|হালকা ছায়া গুছিয়ে আছে (পরে কালো হবে)|ছায়া ছোট ছোট ফোঁটায় ছড়ানো|সাঙ্কের কালো রং পরে আসে। ছোট মাছে হালকা ছায়া খুঁজুন।|পরপর চ্যাম্পিয়ন বাছলে বেশি স্কোর। আগে বাছলে বাকি সময়ও স্কোরে যোগ হয়।|কোহাকু|তাইশো সাঙ্কে",
+  "ur": "میرا تالاب|مقابلے میں گئی مچھلیاں یہاں تیریں گی۔|دوسری مچھلیاں دیکھیں|یہ مچھلی اب آپ کے تالاب میں رہتی ہے۔|اسکور|بہترین|درستگی|پارکھی نظر|جلد فیصلہ|وقت کے ساتھ آپ کی درستگی|ہلکے سائے اکٹھے ہیں (بعد میں سیاہ)|سائے چھوٹے نقطوں میں بکھرے ہوئے|سانکے کا سیاہ رنگ بعد میں آتا ہے۔ بچپن میں ہلکے سائے تلاش کریں۔|لگاتار چیمپئن چننے پر زیادہ اسکور ملتا ہے۔ جلد چنیں تو بچا ہوا وقت بھی اسکور بنتا ہے۔|کوہاکو|تائیشو سانکے",
+  "sw": "Bwawa langu|Samaki walioshindana wataogelea hapa.|Ona samaki wengine|Samaki huyu sasa anaishi kwenye bwawa lako.|Alama|Bora zaidi|Usahihi|Jicho kali|Uamuzi wa haraka|Usahihi wako kwa muda|Vivuli hafifu vilivyokusanyika (vitakuwa vyeusi)|Vivuli vilivyotawanyika kama vidoa vidogo|Weusi wa Sanke hutokea baadaye. Kwa wadogo, tafuta vivuli hafifu.|Mabingwa mfululizo huleta alama zaidi. Ukichagua mapema, muda uliobaki huongeza alama.|Kohaku|Taisho Sanke",
+  "ta": "என் குளம்|போட்டிக்குச் சென்ற மீன்கள் இங்கே நீந்தும்.|மற்ற மீன்களைப் பார்|இந்த மீன் இப்போது உங்கள் குளத்தில் வாழ்கிறது.|புள்ளிகள்|சிறந்தது|துல்லியம்|கூரிய கண்|விரைவு முடிவு|காலப்போக்கில் உங்கள் துல்லியம்|மெல்லிய நிழல்கள் சேர்ந்து உள்ளன (பின்னர் கருப்பு)|நிழல்கள் சிறு புள்ளிகளாகச் சிதறி உள்ளன|சாங்கேயின் கருப்பு நிறம் பின்னர் தோன்றும். குஞ்சுகளில் மெல்லிய நிழலைத் தேடுங்கள்.|தொடர்ந்து சாம்பியன்களைத் தேர்ந்தால் அதிக புள்ளிகள். விரைவாக முடிவெடுத்தால் மீதி நேரமும் புள்ளியாகும்.|கோஹாகு|தைஷோ சாங்கே",
+};
+
+const SOUND = {
+  "ja": "音：あり|音：なし",
+  "en": "Sound on|Sound off",
+  "es": "Sonido: sí|Sonido: no",
+  "pt": "Som: sim|Som: não",
+  "de": "Ton an|Ton aus",
+  "fr": "Son activé|Son coupé",
+  "it": "Audio sì|Audio no",
+  "ko": "소리 켬|소리 끔",
+  "zh-Hant": "音效：開|音效：關",
+  "id": "Suara: ya|Suara: tidak",
+  "ru": "Звук вкл.|Звук выкл.",
+  "vi": "Bật tiếng|Tắt tiếng",
+  "tr": "Ses açık|Ses kapalı",
+  "th": "เปิดเสียง|ปิดเสียง",
+  "ar": "الصوت مفعّل|الصوت مغلق",
+  "hi": "आवाज़ चालू|आवाज़ बंद",
+  "bn": "শব্দ চালু|শব্দ বন্ধ",
+  "ur": "آواز آن|آواز بند",
+  "sw": "Sauti: ndiyo|Sauti: hapana",
+  "ta": "ஒலி உண்டு|ஒலி இல்லை",
+};
+
+// 難しさの選び方
+const LEVEL = {
+  "ja": "やさしい|むずかしい|紅白だけ。まずはこちら|大正三色も泳ぐ",
+  "en": "Easy|Hard|Red and white koi. Start here|Black markings appear too",
+  "es": "Fácil|Difícil|Koi rojas y blancas. Empieza aquí|También con manchas negras",
+  "pt": "Fácil|Difícil|Carpas vermelhas e brancas. Comece aqui|Também com manchas pretas",
+  "de": "Leicht|Schwer|Rot-weiße Koi. Hier beginnen|Auch mit schwarzen Flecken",
+  "fr": "Facile|Difficile|Carpes rouges et blanches. Commencez ici|Avec aussi des taches noires",
+  "it": "Facile|Difficile|Carpe rosse e bianche. Inizia da qui|Anche con macchie nere",
+  "ko": "쉬움|어려움|빨강과 하양뿐. 여기서 시작하세요|검은 무늬 잉어도 나와요",
+  "zh-Hant": "簡單|困難|只有紅白錦鯉，先從這裡開始|還有帶黑斑的錦鯉",
+  "id": "Mudah|Sulit|Koi merah putih. Mulai di sini|Ada juga yang bercorak hitam",
+  "ru": "Легко|Сложно|Красно-белые кои. Начните здесь|Есть и с чёрными пятнами",
+  "vi": "Dễ|Khó|Cá đỏ trắng. Bắt đầu ở đây|Có cả cá đốm đen",
+  "tr": "Kolay|Zor|Kırmızı beyaz koiler. Buradan başla|Siyah lekeliler de var",
+  "th": "ง่าย|ยาก|มีแต่ปลาแดงขาว เริ่มที่นี่|มีปลาลายดำด้วย",
+  "ar": "سهل|صعب|أسماك حمراء وبيضاء. ابدأ هنا|ومعها أسماك ببقع سوداء",
+  "hi": "आसान|कठिन|लाल-सफ़ेद मछलियाँ। यहाँ से शुरू करें|काले धब्बों वाली भी",
+  "bn": "সহজ|কঠিন|লাল-সাদা মাছ। এখান থেকে শুরু করুন|কালো ছোপের মাছও আছে",
+  "ur": "آسان|مشکل|سرخ اور سفید مچھلیاں۔ یہاں سے شروع کریں|سیاہ دھبوں والی بھی",
+  "sw": "Rahisi|Ngumu|Koi wekundu na weupe. Anzia hapa|Wapo pia wenye madoa meusi",
+  "ta": "எளிது|கடினம்|சிவப்பு வெள்ளை மீன்கள். இங்கே தொடங்குங்கள்|கருப்புப் புள்ளி மீன்களும் உண்டு",
 };
 
 export const LANGS = Object.fromEntries(Object.entries(RAW).map(([k, [name, text]]) => {
-  const lines = [...text.split('\n'), ...SHOW[k].split('|'), ...POND[k].split('|')];
+  const lines = [...text.split('\n'), ...SHOW[k].split('|'), ...POND[k].split('|'), ...SOUND[k].split('|'), ...LEVEL[k].split('|')];
   return [k, { name, count: lines.length, text: Object.fromEntries(KEYS.map((key, i) => [key, lines[i]])) }];
 }));
 export { KEYS };

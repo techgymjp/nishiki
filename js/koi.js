@@ -114,7 +114,7 @@ function buildFins(n, m) {
 const vertex = /* glsl */`
 attribute vec3 aPosA, aNorA;
 attribute vec4 aInfo;
-uniform float uGrow, uPhase, uAmp, uTurn, uKink, uKinkAt, uTime, uFloor;
+uniform float uGrow, uPhase, uAmp, uTurn, uKink, uKinkAt, uTime, uFloor, uPond;
 varying vec4 vInfo; varying vec3 vN; varying vec3 vW;
 float spine(float s){
   float wave = uAmp * (0.12 + s*s) * sin(5.2*s - uPhase);
@@ -142,7 +142,8 @@ void main(){
   w.x += 0.035 * sin(w.z * 1.7 + uTime * 1.9);
   w.z += 0.03 * sin(w.x * 1.5 - uTime * 1.6);
 #ifdef SHADOW
-  w.x += 0.28 + w.y * 0.1; w.z += 0.34; w.y = uFloor;
+  // 池は深いので、影は遠くに落ちる
+  w.x += 0.28 + 0.55 * uPond; w.z += 0.34 + 0.6 * uPond; w.y = uFloor;
 #endif
   vW = w.xyz;
   vN = normalize(mat3(modelMatrix) * m);
@@ -151,14 +152,14 @@ void main(){
 }`;
 
 const fragment = /* glsl */`
-uniform sampler2D uMap;
+uniform sampler2D uMap, uCaus;
 uniform vec3 uRedF, uRedA, uBaseF, uBaseA, uDeep;
 uniform float uEdgeF, uEdgeA, uGrow, uTime, uPond, uShade;
 varying vec4 vInfo; varying vec3 vN; varying vec3 vW;
 const vec3 SUN = vec3(-0.36, 0.86, -0.36);
 void main(){
 #ifdef SHADOW
-  gl_FragColor = vec4(0.10, 0.24, 0.27, 0.20 * (1. - uPond));
+  gl_FragColor = vec4(mix(vec3(0.10, 0.24, 0.27), vec3(0., 0.05, 0.09), uPond), mix(0.20, 0.30, uPond));
 #else
   vec3 N = normalize(vN);
   vec3 V = normalize(cameraPosition - vW);
@@ -206,8 +207,8 @@ void main(){
     col += spec * mix(0.16, 0.38, g);
   }
   // 池では水の色をかぶせ、光の網を落とす
-  float net = sin(vW.x * 2.1 + uTime * 0.9 + sin(vW.z * 1.6 - uTime * 0.7)) * sin(vW.z * 1.9 - uTime * 0.8 + sin(vW.x * 1.3 + uTime));
-  col *= 1. + 0.09 * smoothstep(0.2, 0.9, net);
+  float net = texture2D(uCaus, vW.xz * mix(0.092, 0.07, uPond) + vec2(uTime * 0.021, uTime * 0.013)).r;
+  col *= 1. + mix(0.05, 0.20, uPond) * (net - 0.15);
   col = mix(col, col * vec3(0.97, 1., 0.98) + uDeep * 0.03, uPond);
   gl_FragColor = vec4(col, alpha);
 #endif
@@ -223,7 +224,7 @@ export function prepareGeometry(light) {
     : { body: buildBody(48, 24), fins: buildFins(9, 4) };
 }
 
-export const shared = { uTime: { value: 0 }, uDeep: { value: new THREE.Vector3(0.05, 0.28, 0.22) } };
+export const shared = { uTime: { value: 0 }, uCaus: { value: null }, uDeep: { value: new THREE.Vector3(0.05, 0.28, 0.22) } };
 
 function patternTexture(bp) {
   const W = 144, H = 72, data = new Uint16Array(W * H * 2);
