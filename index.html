@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>錦鯉の目利き</title>
-<meta name="description" content="泳ぐ稚魚から未来の名魚を見抜け！残した鯉が目の前で育つ、10秒の目利き3Dゲーム。">
+<title>錦鯉の目利き：名魚を見抜く 3D鯉ゲーム</title>
+<meta name="description" content="泳ぐ稚魚から未来の名魚を見抜け！残した鯉を育てて品評会へ。10秒で決める、錦鯉の目利き3Dゲーム。無料、登録なしで遊べます。">
 <meta name="theme-color" content="#0b3a31">
 <meta property="og:title" content="錦鯉の目利き / Koi Judge: Spot the Champion">
 <meta property="og:description" content="この中に、未来の日本一がいる。10秒で見抜け。 Ten seconds to spot tomorrow's champion koi.">
@@ -14,9 +14,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="modulepreload" href="vendor/three.core.min.js">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://techgymjp.github.io/nishiki/">
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-state="title">
@@ -65,8 +67,11 @@
       <div id="example2"></div>
       <h3 data-t="score"></h3>
       <p data-t="h_score"></p>
+      <!-- web-only -->
       <div id="tune" hidden></div>
+      <!-- /web-only -->
       <button id="back" class="main" data-t="back"></button>
+      <p id="legal"><a id="privacy" data-t="privacy" target="_blank" rel="noopener"></a><button id="adset" data-t="adset" hidden></button><span id="version" dir="ltr"></span></p>
     </div>
   </section>
 
@@ -89,8 +94,18 @@
     <div class="ends"><button id="leave" class="second" data-t="back"></button><button id="more" class="second" data-t="more"></button></div>
     <div id="card" hidden><div id="cardBody"></div><button id="closeCard" class="main" data-t="back"></button></div>
   </section>
+  <section class="pause">
+    <h2 data-t="pause"></h2>
+    <button id="resume" class="main" data-t="resume"></button>
+    <button id="quit" class="second" data-t="quit"></button>
+  </section>
+  <section class="offer">
+    <div class="ask"><div id="redoPic"></div><p id="redoText" role="status"></p><button id="redoGo" class="main" data-t="redo_go"></button><button id="redoNo" class="second"></button></div>
+  </section>
   <p id="toast" role="status"></p>
 </main>
+<script src="js/ads-config.js"></script>
+<script src="js/build-info.js"></script>
 <script type="module" src="js/game.js"></script>
 </body>
 </html>

@@ -1,0 +1,10 @@
+/* scripts/fetch-fonts.mjs が作る。どの書体も SIL Open Font License 1.1 */
+@font-face{font-family:"Yuji Syuku";font-weight:400 900;font-display:swap;src:url(../fonts/yuji.woff2) format("woff2")}
+@font-face{font-family:"Alegreya";font-weight:800;font-display:swap;src:url(../fonts/alegreya.woff2) format("woff2")}
+@font-face{font-family:"Gowun Batang";font-weight:700;font-display:swap;src:url(../fonts/gowun.woff2) format("woff2")}
+@font-face{font-family:"LXGW WenKai TC";font-weight:700;font-display:swap;src:url(../fonts/wenkai.woff2) format("woff2")}
+@font-face{font-family:"Trirong";font-weight:700;font-display:swap;src:url(../fonts/trirong.woff2) format("woff2")}
+@font-face{font-family:"Amiri";font-weight:700;font-display:swap;src:url(../fonts/amiri.woff2) format("woff2")}
+@font-face{font-family:"Tiro Devanagari Hindi";font-weight:400 900;font-display:swap;src:url(../fonts/tiro-hi.woff2) format("woff2")}
+@font-face{font-family:"Tiro Bangla";font-weight:400 900;font-display:swap;src:url(../fonts/tiro-bn.woff2) format("woff2")}
+@font-face{font-family:"Tiro Tamil";font-weight:400 900;font-display:swap;src:url(../fonts/tiro-ta.woff2) format("woff2")}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Koi Judge</string>
+    <string name="title_activity_main">Koi Judge</string>
+    <string name="package_name">jp.techgym.nishiki</string>
+    <string name="custom_url_scheme">jp.techgym.nishiki</string>
+    <!-- AdMob のアプリ ID。いまは Google 公式のテスト用。本番の ID が届いたら差し替える -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>

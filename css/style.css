@@ -5,8 +5,8 @@ html,body{height:100%;overflow:hidden;background:var(--pond);color:#fff;font:16p
 body{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ui>section{position:fixed;inset:0;visibility:hidden;opacity:0;transition:opacity .35s,visibility .35s;pointer-events:none}
-[data-state=title] .title,[data-state=play] .play,[data-state=final] .play,[data-state=show] .show,[data-state=grow] .grow,[data-state=mypond] .mypond,[data-state=howto] .howto,[data-state=result] .result{visibility:visible!important;opacity:1!important}
-[data-state=title] .title,[data-state=howto] .howto,[data-state=result] .result{pointer-events:auto!important}
+[data-state=title] .title,[data-state=play] .play,[data-state=final] .play,[data-state=show] .show,[data-state=grow] .grow,[data-state=mypond] .mypond,[data-state=howto] .howto,[data-state=result] .result,[data-state=pause] .pause,[data-state=offer] .show,[data-state=offer] .offer{visibility:visible!important;opacity:1!important}
+[data-state=title] .title,[data-state=howto] .howto,[data-state=result] .result,[data-state=pause] .pause,[data-state=offer] .offer{pointer-events:auto!important}
 h1,h2,h3{font-family:var(--display),serif;line-height:1.25;font-weight:700;text-wrap:balance}
 button,select{font:inherit;color:inherit;border:0;cursor:pointer;min-height:48px}
 button:focus-visible,select:focus-visible{outline:3px solid #ffd35c;outline-offset:3px}
@@ -152,3 +152,20 @@ h1{font-size:clamp(34px,10vw,58px);max-width:13em;text-align:center;text-shadow:
 #pond2{background:#1d2422}#pond2:disabled{background:#1d2422}
 @media(max-height:480px){.menu .pond{min-height:54px;padding-block:5px}}
 @media(max-height:600px) and (max-aspect-ratio:1/1){:lang(ja) h1{font-size:5.4vh}.title{padding-block:3vh}.menu{gap:7px}.menu .pond{min-height:58px;padding-block:5px}}
+
+/* 一時停止。桶が見えると考える時間が増えてしまうので、すっかり隠す */
+#ui>.pause{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:var(--pond)}
+.pause h2{font-size:36px;margin-bottom:10px;text-align:center}.pause button{width:min(300px,100%)}
+#ui>.offer{display:grid;place-items:center;padding:20px;background:#03201aa8}
+.ask{background:#fdfbf5;color:var(--ink);border-radius:12px;padding:16px;width:min(320px,100%);display:grid;gap:12px;text-align:center}
+#redoPic canvas{display:block;margin:auto;height:min(200px,30vh);border-radius:8px}
+#redoText{font-weight:700;font-size:18px;line-height:1.35}.ask button{line-height:1.25}
+#legal{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 20px;font-size:14px}
+#legal a,#legal button{color:inherit;background:none;text-decoration:underline;padding:12px 4px;min-height:48px}
+.waiting #ui{pointer-events:none}.waiting #ui button{pointer-events:none}
+/* バナー広告（高さ50）の場所を空ける */
+.banner .title{padding-bottom:62px}
+.banner .foot{padding-bottom:62px}
+.banner .howto .page{padding-bottom:80px}
+.banner #ui>.pause{padding-bottom:74px}
+@media(max-height:700px) and (max-aspect-ratio:1/1){.banner h1:lang(ja){font-size:min(13vw,5.8vh)}}

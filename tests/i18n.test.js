@@ -20,3 +20,17 @@ test('端末の言語から選ぶ', () => {
   assert.equal(pickLanguage(['xx', 'ta-IN']), 'ta');
   assert.equal(pickLanguage(['xx']), 'en');
 });
+
+test('どの言語に切り替えても動き、書体のファイルがある', async () => {
+  const { existsSync } = await import('node:fs');
+  const { setLanguage, t, lang, FONTS } = await import('../js/i18n.js');
+  const root = { style: { setProperty() {} } };
+  globalThis.document = { documentElement: root, querySelectorAll: () => [] };
+  for (const k of Object.keys(LANGS)) {
+    setLanguage(k);
+    assert.equal(lang(), k);
+    assert.ok(t('title').length > 3 && document.title, k);
+    assert.ok(existsSync(new URL(`../fonts/${(FONTS[k] || FONTS.en).file}.woff2`, import.meta.url)), k);
+  }
+  delete globalThis.document;
+});

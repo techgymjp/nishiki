@@ -1,0 +1,16 @@
+{
+  "name": "錦鯉の目利き：名魚を見抜く 3D鯉ゲーム",
+  "short_name": "錦鯉の目利き",
+  "description": "泳ぐ稚魚から未来の名魚を見抜く、10秒の目利き3Dゲーム",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b3a31",
+  "theme_color": "#0b3a31",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

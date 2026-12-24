@@ -4,7 +4,8 @@ g_body g_red g_edge g_layout b_body b_red b_edge b_front b_rear b_side b_few s_b
 h_scoop h_back h_rule h_look h_red h_rest pc share again copied nogl
 autumn goal2 final show yours rival win second seen h_flow
 mypond empty more joined score best acc eye fast trend g_sumi b_sumi h_sanke h_score v_kohaku v_sanke
-sound_on sound_off easy hard easy_s hard_s`.split(/\s+/);
+sound_on sound_off easy hard easy_s hard_s
+pause resume redo_q redo_go redo_no redo_fail redone privacy adset quit`.split(/\s+/);
 
 const RAW = {
   ja: ['日本語', `錦鯉の目利き
@@ -984,20 +985,46 @@ const LEVEL = {
   "ta": "எளிது|கடினம்|சிவப்பு வெள்ளை மீன்கள். இங்கே தொடங்குங்கள்|கருப்புப் புள்ளி மீன்களும் உண்டு",
 };
 
+// 一時停止と、アプリ版の広告まわり
+const APP = {
+  "ja": "一時停止|再開|この鯉を、すくいに戻る？|広告を見て、選びなおす|このまま結果へ（{s}）|広告を読み込めませんでした|やり直し {n}回|プライバシーポリシー|広告の設定|タイトルへ",
+  "en": "Paused|Resume|Go back and scoop this koi?|Watch an ad and choose again|Go to results ({s})|The ad could not be loaded|Retries: {n}|Privacy policy|Ad settings|Quit to title",
+  "es": "En pausa|Continuar|¿Volver a por esta koi?|Ver un anuncio y elegir otra vez|Ir a los resultados ({s})|No se pudo cargar el anuncio|Reintentos: {n}|Política de privacidad|Ajustes de anuncios|Salir al inicio",
+  "pt": "Em pausa|Continuar|Voltar para pegar esta carpa?|Ver um anúncio e escolher de novo|Ir para o resultado ({s})|Não foi possível carregar o anúncio|Novas tentativas: {n}|Política de privacidade|Configurações de anúncios|Sair para o início",
+  "de": "Pause|Weiter|Zurück und diesen Koi holen?|Werbung ansehen und neu wählen|Zum Ergebnis ({s})|Werbung konnte nicht geladen werden|Neue Versuche: {n}|Datenschutz|Werbeeinstellungen|Zum Titelbildschirm",
+  "fr": "En pause|Reprendre|Revenir pêcher cette carpe ?|Voir une pub et rechoisir|Voir le résultat ({s})|La publicité n’a pas pu être chargée|Nouveaux essais : {n}|Confidentialité|Paramètres publicitaires|Retour à l’accueil",
+  "it": "In pausa|Riprendi|Tornare a prendere questa carpa?|Guarda un annuncio e scegli di nuovo|Vai ai risultati ({s})|Impossibile caricare l’annuncio|Nuovi tentativi: {n}|Informativa sulla privacy|Impostazioni annunci|Torna al titolo",
+  "ko": "일시정지|계속하기|이 잉어를 뜨러 돌아갈까요?|광고 보고 다시 고르기|결과 보기 ({s})|광고를 불러오지 못했습니다|다시 하기 {n}회|개인정보처리방침|광고 설정|타이틀로",
+  "zh-Hant": "暫停|繼續|要回去撈這條錦鯉嗎？|看廣告，重新挑選|直接看結果（{s}）|無法載入廣告|重來 {n} 次|隱私權政策|廣告設定|回到標題",
+  "id": "Jeda|Lanjutkan|Kembali untuk menciduk koi ini?|Tonton iklan dan pilih lagi|Lihat hasil ({s})|Iklan tidak dapat dimuat|Pilih ulang: {n}|Kebijakan privasi|Setelan iklan|Ke layar judul",
+  "ru": "Пауза|Продолжить|Вернуться за этим карпом?|Посмотреть рекламу и выбрать снова|К результатам ({s})|Не удалось загрузить рекламу|Повторов: {n}|Политика конфиденциальности|Настройки рекламы|В главное меню",
+  "vi": "Tạm dừng|Tiếp tục|Quay lại vớt chú cá này?|Xem quảng cáo và chọn lại|Xem kết quả ({s})|Không tải được quảng cáo|Chọn lại: {n}|Chính sách quyền riêng tư|Cài đặt quảng cáo|Về màn hình chính",
+  "tr": "Duraklatıldı|Devam et|Bu koi için geri dönülsün mü?|Reklam izle ve yeniden seç|Sonuçlara git ({s})|Reklam yüklenemedi|Yeniden deneme: {n}|Gizlilik politikası|Reklam ayarları|Ana ekrana dön",
+  "th": "หยุดชั่วคราว|เล่นต่อ|กลับไปช้อนปลาตัวนี้ไหม?|ดูโฆษณาแล้วเลือกใหม่|ไปที่ผลลัพธ์ ({s})|โหลดโฆษณาไม่ได้|เลือกใหม่ {n} ครั้ง|นโยบายความเป็นส่วนตัว|ตั้งค่าโฆษณา|กลับหน้าแรก",
+  "ar": "إيقاف مؤقت|متابعة|هل تعود لالتقاط هذه السمكة؟|شاهد إعلانًا واختر من جديد|إلى النتائج ({s})|تعذّر تحميل الإعلان|إعادة المحاولة: {n}|سياسة الخصوصية|إعدادات الإعلانات|إلى الشاشة الرئيسية",
+  "hi": "रुका हुआ|जारी रखें|इस मछली को पकड़ने वापस जाएँ?|विज्ञापन देखें और फिर से चुनें|परिणाम देखें ({s})|विज्ञापन लोड नहीं हो सका|दोबारा कोशिश: {n}|गोपनीयता नीति|विज्ञापन सेटिंग|मुख्य स्क्रीन पर जाएँ",
+  "bn": "বিরতি|চালিয়ে যান|এই মাছটি তুলতে ফিরে যাবেন?|বিজ্ঞাপন দেখে আবার বাছুন|ফলাফলে যান ({s})|বিজ্ঞাপন লোড করা যায়নি|আবার চেষ্টা: {n}|গোপনীয়তা নীতি|বিজ্ঞাপন সেটিংস|মূল পর্দায় যান",
+  "ur": "وقفہ|جاری رکھیں|اس مچھلی کو پکڑنے واپس جائیں؟|اشتہار دیکھیں اور دوبارہ چنیں|نتائج دیکھیں ({s})|اشتہار لوڈ نہیں ہو سکا|دوبارہ کوشش: {n}|رازداری کی پالیسی|اشتہار کی ترتیبات|مرکزی اسکرین پر جائیں",
+  "sw": "Imesitishwa|Endelea|Urudi kumchota samaki huyu?|Tazama tangazo uchague tena|Nenda kwenye matokeo ({s})|Tangazo halikupakiwa|Majaribio mapya: {n}|Sera ya faragha|Mipangilio ya matangazo|Rudi mwanzo",
+  "ta": "இடைநிறுத்தம்|தொடரவும்|இந்த மீனைப் பிடிக்கத் திரும்பலாமா?|விளம்பரம் பார்த்து மீண்டும் தேர்வுசெய்|முடிவுகளுக்குச் செல் ({s})|விளம்பரத்தை ஏற்ற முடியவில்லை|மறுமுயற்சி: {n}|தனியுரிமைக் கொள்கை|விளம்பர அமைப்புகள்|முகப்புக்குச் செல்",
+};
+
 export const LANGS = Object.fromEntries(Object.entries(RAW).map(([k, [name, text]]) => {
-  const lines = [...text.split('\n'), ...SHOW[k].split('|'), ...POND[k].split('|'), ...SOUND[k].split('|'), ...LEVEL[k].split('|')];
+  const lines = [...text.split('\n'), ...SHOW[k].split('|'), ...POND[k].split('|'), ...SOUND[k].split('|'), ...LEVEL[k].split('|'), ...APP[k].split('|')];
   return [k, { name, count: lines.length, text: Object.fromEntries(KEYS.map((key, i) => [key, lines[i]])) }];
 }));
 export { KEYS };
 
-// 題名と印に使う書体（その言語のものだけ読み込む）
-const FONTS = {
-  ja: 'Yuji Syuku', 'zh-Hant': 'LXGW WenKai TC:wght@700', ko: 'Gowun Batang:wght@700',
-  th: 'Trirong:wght@700', ar: 'Amiri:wght@700', ur: 'Amiri:wght@700', hi: 'Tiro Devanagari Hindi',
-  bn: 'Tiro Bangla', ta: 'Tiro Tamil',
+// 題名と印に使う書体（その言語のものだけ読み込む）。ファイルは scripts/fetch-fonts.mjs で作る
+const face = (family, weight, file) => ({ family, weight, file });
+const amiri = face('Amiri', 700, 'amiri');
+export const FONTS = {
+  en: face('Alegreya', 800, 'alegreya'), // ほかのラテン文字とロシア語も、これを使う
+  ja: face('Yuji Syuku', 400, 'yuji'), 'zh-Hant': face('LXGW WenKai TC', 700, 'wenkai'), ko: face('Gowun Batang', 700, 'gowun'),
+  th: face('Trirong', 700, 'trirong'), ar: amiri, ur: amiri, hi: face('Tiro Devanagari Hindi', 400, 'tiro-hi'),
+  bn: face('Tiro Bangla', 400, 'tiro-bn'), ta: face('Tiro Tamil', 400, 'tiro-ta'),
 };
-
-let current = 'en';
+let current = 'ja';
 export const lang = () => current;
 export const t = (key, vars = {}) => LANGS[current].text[key].replace(/\{(\w)\}/g, (_, k) => vars[k]);
 
@@ -1017,15 +1044,8 @@ export function setLanguage(k) {
   const root = document.documentElement;
   root.lang = k;
   root.dir = k === 'ar' || k === 'ur' ? 'rtl' : 'ltr';
-  document.title = t('title');
-  const font = FONTS[k] || 'Alegreya:wght@800';
-  root.style.setProperty('--display', `"${font.split(':')[0]}"`);
-  const id = `font-${k}`;
-  if (!document.getElementById(id)) {
-    const l = document.createElement('link');
-    l.id = id; l.rel = 'stylesheet';
-    l.href = `https://fonts.googleapis.com/css2?family=${font.replace(/ /g, '+')}&display=swap`;
-    document.head.append(l);
-  }
+  // 検索から来る人のために、ページの題名は中身の分かる長いほうにする
+  document.title = k === 'ja' ? '錦鯉の目利き：名魚を見抜く 3D鯉ゲーム' : t('title');
+  root.style.setProperty('--display', `"${(FONTS[k] || FONTS.en).family}"`);
   for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.dataset.t);
 }
