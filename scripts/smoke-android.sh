@@ -13,21 +13,37 @@ adb shell am start -W -n "$P/.MainActivity"
 sleep 45; shot 1-title
 read -r W H < <(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr x ' ')
 D=$(adb shell wm density | tail -1 | grep -oE '[0-9]+')
-# 「やさしい」のボタンは、下から数えて 287dp のところ（バナー62、下の2段、むずかしい、の上）
+# 「やさしい」のボタンは、文字で見つからなければ、下から数えて 287dp のところ（バナー62、下の2段、むずかしい、の上）
+# いま画面に出ている文字（1行に1つ：文字 <TAB> 中心x 中心y）
+texts() {
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  adb shell cat /sdcard/ui.xml 2> /dev/null | python3 -c '
+import re, sys
+for n in re.findall(r"<node [^>]*>", sys.stdin.read()):
+    t = re.search(r" text=\"([^\"]*)\"", n).group(1) or re.search(r" content-desc=\"([^\"]*)\"", n).group(1)
+    b = list(map(int, re.findall(r"-?\d+", re.search(r"bounds=\"([^\"]*)\"", n).group(1))))
+    if t: print(t, (b[0] + b[2]) // 2, (b[1] + b[3]) // 2, sep="\t")'
+}
+# 書いてある文字を探して押す。なければ何もしない
+press() { local at; at=$(texts | grep -E "^($1)" | head -1 | cut -f2,3); [ -n "$at" ] && tap $at; }
 focus() { adb shell dumpsys activity activities | grep -m1 -oE 'topResumedActivity=.*'; }
 fail=0
 expect() { if echo "$2" | grep -qE "$3"; then echo "OK：$1"; else echo "NG：$1 … $2" | cut -c1-600; fail=1; fi; }
-tap $((W / 2)) $((H - 287 * D / 160)); sleep 5; shot 2-ad
+for i in 1 2 3; do press 'Wait|Got it' || break; echo '重なった案内を閉じた'; sleep 3; done
+echo "題名の画面の文字：$(texts | cut -f1 | tr '\n' '/')"
+press 'Easy' || tap $((W / 2)) $((H - 287 * D / 160))
+sleep 5; shot 2-ad
 expect 'やさしいを押すと、テスト用の全画面広告が開く' "$(focus)" 'AdActivity'
 for i in 1 2 3; do # 広告を閉じる
   sleep 5; focus | grep -q AdActivity || break
-  adb shell input keyevent KEYCODE_BACK
+  press 'Wait|Got it|Close|Interstitial close' || adb shell input keyevent KEYCODE_BACK
 done
 sleep 3; shot 3-play
+adb shell screencap /sdcard/a.png; sleep 1; adb shell screencap /sdcard/b.png # 動いていれば、2枚は違う絵になる
+expect '選別の画面が動いている' "$(adb shell 'cmp -s /sdcard/a.png /sdcard/b.png && echo same || echo moving')" 'moving'
 expect '広告を閉じるとゲームに戻る' "$(focus)" 'MainActivity'
 adb shell input keyevent KEYCODE_BACK; sleep 3; shot 4-pause
-adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-expect '戻るボタンで一時停止になる' "$(adb shell cat /sdcard/ui.xml 2>&1)" 'Resume'
+expect '戻るボタンで一時停止になる' "$(texts | cut -f1 | tr '\n' '/')" 'Paused.*Resume'
 APP=$(adb shell pidof "$P")
 adb logcat -d > smoke/logcat.txt
 [ -n "$APP" ] || { echo 'アプリが落ちている'; grep -A20 'FATAL EXCEPTION' smoke/logcat.txt; exit 1; }
