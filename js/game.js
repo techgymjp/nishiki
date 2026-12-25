@@ -18,7 +18,7 @@ const tuning = query.has('tune');
 if (tuning) Object.assign(CONFIG, store.get('tune', {}));
 // web-only:end
 const plugin = (name) => window.Capacitor?.Plugins?.[name]; // アプリのときだけ使える端末の機能
-const SHARE_URL = 'https://techgym.jp/column/claude-code-game-nishiki/'; // シェアするときの行き先（ウェブ版もアプリも同じ）
+const SHARE_URL = 'https://techgymjp.github.io/nishiki/', SHARE_TAG = '#techgym'; // シェアするときの行き先（ウェブ版もアプリも同じ）
 const nextTask = () => new Promise((r) => setTimeout(r));
 const smooth = (x) => { const c = clamp(x, 0, 1); return c * c * (3 - 2 * c); };
 
@@ -642,7 +642,7 @@ async function shareNative(file, text, url) {
 }
 async function share() {
   const s = lastShare, url = SHARE_URL;
-  const text = [`${t('show')} ${t(s.won ? 'win' : 'second')}`, s.missed ? t('away', { n: s.missed }) : t('perfect'), t('got', { a: s.hits, b: s.all }), `${t('score')} ${s.score}`, ...(s.redone ? [t('redone', { n: s.redone })] : []), t('title')].join('\n');
+  const text = [`${t('show')} ${t(s.won ? 'win' : 'second')}`, s.missed ? t('away', { n: s.missed }) : t('perfect'), t('got', { a: s.hits, b: s.all }), `${t('score')} ${s.score}`, ...(s.redone ? [t('redone', { n: s.redone })] : []), t('title'), SHARE_TAG].join('\n');
   if (plugin('Share')) { await shareNative(s.file, text, url); return; }
   try {
     if (navigator.share) {
