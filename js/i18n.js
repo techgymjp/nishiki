@@ -69,7 +69,7 @@ You spotted every champion!
 Moved to the neighbor's pond, and grew up like this.
 The koi you kept
 A gift from the neighbor
-As a baby
+When young
 Grown up
 Straight body
 Deeper orange color
@@ -85,9 +85,9 @@ Too little pattern
 Body
 Color
 Pattern
-Tap a baby koi to scoop it into your tub.
+Tap a young koi to scoop it into your tub.
 Tap it in your tub to put it back.
-{n} of these {m} babies will become champions. You have {s} seconds to choose.
+{n} of these {m} young koi will become champions. You have {s} seconds to choose.
 What to look for
 Red markings start out pale orange and deepen as the koi grows.
 Koi you don't choose move to the neighbor's pond.
@@ -685,7 +685,7 @@ Bu tarayıcı 3D grafik gösteremiyor.`],
 पड़ोसी के तालाब में जाकर बड़ी होकर ऐसी बनी।
 आपकी चुनी मछलियाँ
 पड़ोसी का तोहफ़ा
-बचपन में
+छोटी उम्र में
 बड़ी होने पर
 सीधा शरीर
 ज़्यादा गहरा नारंगी
@@ -729,7 +729,7 @@ Bu tarayıcı 3D grafik gösteremiyor.`],
 পাশের পুকুরে গিয়ে বড় হয়ে এমন হয়েছে।
 আপনার বাছাই করা মাছ
 প্রতিবেশীর উপহার
-ছোটবেলায়
+ছোট অবস্থায়
 বড় হয়ে
 সোজা শরীর
 গাঢ় কমলা রং
@@ -773,7 +773,7 @@ Bu tarayıcı 3D grafik gösteremiyor.`],
 پڑوسی کے تالاب میں جا کر بڑی ہو کر ایسی بنی۔
 آپ کی چنی ہوئی مچھلیاں
 پڑوسی کا تحفہ
-بچپن میں
+چھوٹی عمر میں
 بڑی ہونے پر
 سیدھا جسم
 زیادہ گہرا نارنجی
@@ -917,7 +917,7 @@ const SHOW = {
 // 段階3（大正三色、得点、自分の池）の文言
 const POND = {
   "ja": "自分の池|品評会に出した鯉が、ここで泳ぎます。|ほかの鯉を見る|この鯉は、自分の池に入りました。|得点|最高|的中率|目利き|早決め|的中率の移り変わり|うっすらした影がまとまっている（のちの黒）|影が細かく散っている|大正三色の黒は、あとから出てきます。稚魚のうちは、うっすらした影が目印です。|名魚を続けて当てると点が増えます。早く決めると、残り時間も点になります。|紅白|大正三色",
-  "en": "My pond|Koi you enter in the show will swim here.|See other koi|This koi now lives in your pond.|Score|Best|Accuracy|Good eye|Quick choice|Your accuracy over time|Faint shadows in neat groups (future black)|Shadows scattered in tiny specks|A Sanke's black markings appear later. In babies, look for faint shadows.|Champions in a row score more. Choose early and the time left adds points.|Kohaku|Taisho Sanke",
+  "en": "My pond|Koi you enter in the show will swim here.|See other koi|This koi now lives in your pond.|Score|Best|Accuracy|Good eye|Quick choice|Your accuracy over time|Faint shadows in neat groups (future black)|Shadows scattered in tiny specks|A Sanke's black markings appear later. In young koi, look for faint shadows.|Champions in a row score more. Choose early and the time left adds points.|Kohaku|Taisho Sanke",
   "es": "Mi estanque|Aquí nadarán las koi que lleves al concurso.|Ver otras koi|Esta koi ya vive en tu estanque.|Puntos|Récord|Aciertos|Buen ojo|Rapidez|Tus aciertos con el tiempo|Sombras tenues bien agrupadas (futuro negro)|Sombras dispersas en motitas|El negro de la Sanke aparece más tarde. En las crías, busca sombras tenues.|Acertar varias seguidas da más puntos. Si decides pronto, el tiempo restante también suma.|Kohaku|Taisho Sanke",
   "pt": "Meu lago|As carpas que forem ao concurso vão nadar aqui.|Ver outras carpas|Esta carpa agora vive no seu lago.|Pontos|Recorde|Acertos|Bom olho|Rapidez|Seus acertos ao longo do tempo|Sombras leves bem agrupadas (futuro preto)|Sombras espalhadas em pintinhas|O preto da Sanke aparece mais tarde. Nos filhotes, procure sombras leves.|Acertar várias seguidas vale mais. Se decidir cedo, o tempo restante vira pontos.|Kohaku|Taisho Sanke",
   "de": "Mein Teich|Koi, die du zur Schau schickst, schwimmen hier.|Andere Koi ansehen|Dieser Koi lebt jetzt in deinem Teich.|Punkte|Rekord|Trefferquote|Gutes Auge|Schnelle Wahl|Deine Trefferquote im Verlauf|Zarte Schatten in klaren Gruppen (später schwarz)|Schatten in kleinen Sprenkeln verstreut|Das Schwarz des Sanke erscheint erst später. Achte bei Jungfischen auf zarte Schatten.|Mehrere Champions in Folge bringen mehr Punkte. Wer früh wählt, bekommt Punkte für die Restzeit.|Kohaku|Taisho Sanke",
@@ -931,9 +931,9 @@ const POND = {
   "tr": "Benim göletim|Yarışmaya katılan koiler burada yüzer.|Diğer koileri gör|Bu koi artık senin göletinde yaşıyor.|Puan|En iyi|İsabet|Keskin göz|Hızlı seçim|Zaman içinde isabetin|Düzgün kümelenmiş soluk gölgeler (ileride siyah)|Küçük benekler halinde dağınık gölgeler|Sanke'nin siyahı sonradan ortaya çıkar. Yavrularda soluk gölgeleri ara.|Art arda şampiyon bulmak daha çok puan getirir. Erken seçersen kalan süre de puan olur.|Kohaku|Taisho Sanke",
   "th": "บ่อของฉัน|ปลาที่ส่งเข้าประกวดจะว่ายอยู่ที่นี่|ดูปลาตัวอื่น|ปลาตัวนี้มาอยู่ในบ่อของคุณแล้ว|คะแนน|สูงสุด|ความแม่นยำ|ตาแหลม|ตัดสินใจเร็ว|ความแม่นยำที่ผ่านมา|เงาจางๆ รวมเป็นกลุ่ม (จะเป็นสีดำ)|เงากระจายเป็นจุดเล็กๆ|สีดำของซันเก้จะขึ้นทีหลัง ตอนเป็นลูกปลาให้มองหาเงาจางๆ|เลือกแชมป์ถูกติดกันได้คะแนนมากขึ้น ตัดสินใจเร็ว เวลาที่เหลือก็เป็นคะแนน|โคฮากุ|ไทโช ซันเก้",
   "ar": "بركتي|هنا تسبح الأسماك التي شاركت في المعرض.|شاهد أسماكًا أخرى|هذه السمكة تعيش الآن في بركتك.|النقاط|الأفضل|الدقة|عين خبيرة|اختيار سريع|تطور دقتك|ظلال خفيفة متجمعة (ستصبح سوداء)|ظلال متناثرة كنقاط صغيرة|يظهر اللون الأسود لدى سانكي لاحقًا. ابحث عن ظلال خفيفة في الصغار.|اختيار أبطال متتالين يمنح نقاطًا أكثر، والوقت المتبقي يضيف نقاطًا أيضًا.|كوهاكو|تايشو سانكي",
-  "hi": "मेरा तालाब|प्रतियोगिता में गई मछलियाँ यहाँ तैरेंगी।|दूसरी मछलियाँ देखें|यह मछली अब आपके तालाब में रहती है।|अंक|सर्वश्रेष्ठ|सटीकता|पारखी नज़र|जल्दी फ़ैसला|समय के साथ आपकी सटीकता|हल्की छाया साफ़ समूहों में (आगे चलकर काली)|छाया छोटे छींटों में बिखरी|सांके का काला रंग बाद में आता है। बचपन में हल्की छाया ढूँढें।|लगातार चैंपियन चुनने पर ज़्यादा अंक मिलते हैं। जल्दी चुनें तो बचा समय भी अंक देता है।|कोहाकू|ताइशो सांके",
+  "hi": "मेरा तालाब|प्रतियोगिता में गई मछलियाँ यहाँ तैरेंगी।|दूसरी मछलियाँ देखें|यह मछली अब आपके तालाब में रहती है।|अंक|सर्वश्रेष्ठ|सटीकता|पारखी नज़र|जल्दी फ़ैसला|समय के साथ आपकी सटीकता|हल्की छाया साफ़ समूहों में (आगे चलकर काली)|छाया छोटे छींटों में बिखरी|सांके का काला रंग बाद में आता है। छोटी उम्र में हल्की छाया ढूँढें।|लगातार चैंपियन चुनने पर ज़्यादा अंक मिलते हैं। जल्दी चुनें तो बचा समय भी अंक देता है।|कोहाकू|ताइशो सांके",
   "bn": "আমার পুকুর|প্রতিযোগিতায় পাঠানো মাছ এখানে সাঁতার কাটবে।|অন্য মাছ দেখুন|এই মাছটি এখন আপনার পুকুরে থাকে।|স্কোর|সেরা|নির্ভুলতা|জহুরির চোখ|দ্রুত সিদ্ধান্ত|সময়ের সঙ্গে আপনার নির্ভুলতা|হালকা ছায়া গুছিয়ে আছে (পরে কালো হবে)|ছায়া ছোট ছোট ফোঁটায় ছড়ানো|সাঙ্কের কালো রং পরে আসে। ছোট মাছে হালকা ছায়া খুঁজুন।|পরপর চ্যাম্পিয়ন বাছলে বেশি স্কোর। আগে বাছলে বাকি সময়ও স্কোরে যোগ হয়।|কোহাকু|তাইশো সাঙ্কে",
-  "ur": "میرا تالاب|مقابلے میں گئی مچھلیاں یہاں تیریں گی۔|دوسری مچھلیاں دیکھیں|یہ مچھلی اب آپ کے تالاب میں رہتی ہے۔|اسکور|بہترین|درستگی|پارکھی نظر|جلد فیصلہ|وقت کے ساتھ آپ کی درستگی|ہلکے سائے اکٹھے ہیں (بعد میں سیاہ)|سائے چھوٹے نقطوں میں بکھرے ہوئے|سانکے کا سیاہ رنگ بعد میں آتا ہے۔ بچپن میں ہلکے سائے تلاش کریں۔|لگاتار چیمپئن چننے پر زیادہ اسکور ملتا ہے۔ جلد چنیں تو بچا ہوا وقت بھی اسکور بنتا ہے۔|کوہاکو|تائیشو سانکے",
+  "ur": "میرا تالاب|مقابلے میں گئی مچھلیاں یہاں تیریں گی۔|دوسری مچھلیاں دیکھیں|یہ مچھلی اب آپ کے تالاب میں رہتی ہے۔|اسکور|بہترین|درستگی|پارکھی نظر|جلد فیصلہ|وقت کے ساتھ آپ کی درستگی|ہلکے سائے اکٹھے ہیں (بعد میں سیاہ)|سائے چھوٹے نقطوں میں بکھرے ہوئے|سانکے کا سیاہ رنگ بعد میں آتا ہے۔ چھوٹی عمر میں ہلکے سائے تلاش کریں۔|لگاتار چیمپئن چننے پر زیادہ اسکور ملتا ہے۔ جلد چنیں تو بچا ہوا وقت بھی اسکور بنتا ہے۔|کوہاکو|تائیشو سانکے",
   "sw": "Bwawa langu|Samaki walioshindana wataogelea hapa.|Ona samaki wengine|Samaki huyu sasa anaishi kwenye bwawa lako.|Alama|Bora zaidi|Usahihi|Jicho kali|Uamuzi wa haraka|Usahihi wako kwa muda|Vivuli hafifu vilivyokusanyika (vitakuwa vyeusi)|Vivuli vilivyotawanyika kama vidoa vidogo|Weusi wa Sanke hutokea baadaye. Kwa wadogo, tafuta vivuli hafifu.|Mabingwa mfululizo huleta alama zaidi. Ukichagua mapema, muda uliobaki huongeza alama.|Kohaku|Taisho Sanke",
   "ta": "என் குளம்|போட்டிக்குச் சென்ற மீன்கள் இங்கே நீந்தும்.|மற்ற மீன்களைப் பார்|இந்த மீன் இப்போது உங்கள் குளத்தில் வாழ்கிறது.|புள்ளிகள்|சிறந்தது|துல்லியம்|கூரிய கண்|விரைவு முடிவு|காலப்போக்கில் உங்கள் துல்லியம்|மெல்லிய நிழல்கள் சேர்ந்து உள்ளன (பின்னர் கருப்பு)|நிழல்கள் சிறு புள்ளிகளாகச் சிதறி உள்ளன|சாங்கேயின் கருப்பு நிறம் பின்னர் தோன்றும். குஞ்சுகளில் மெல்லிய நிழலைத் தேடுங்கள்.|தொடர்ந்து சாம்பியன்களைத் தேர்ந்தால் அதிக புள்ளிகள். விரைவாக முடிவெடுத்தால் மீதி நேரமும் புள்ளியாகும்.|கோஹாகு|தைஷோ சாங்கே",
 };
